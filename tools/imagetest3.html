@@ -1,0 +1,2748 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:">
+  <title>S.PKG MI - NEXUS Desk</title>
+  <style>
+        .page {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 78px;
+      ;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      ;
+      border-radius: 16px;
+      padding: 14px;
+      max-height: calc(100vh - 96px);
+      overflow: auto;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      ;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      ;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: inherit;
+      font-size: 12px;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    .drop-zone {
+      min-height: 120px;
+      border-radius: 14px;
+      border: 1px dashed rgba(56, 189, 248, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      ;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .drop-zone.dragover {
+      border-color: #22c55e;
+      ;
+      color: inherit;
+    }
+
+    .tool-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .tool-row {
+      display: grid;
+      gap: 4px;
+    }
+
+    .tool-row label {
+      font-size: 12px;
+      color: inherit;
+    }
+
+    .tool-row select,
+    .tool-row input[type="range"],
+    .tool-row input[type="file"],
+    .tool-row button {
+      width: 100%;
+    }
+
+    select,
+    button {
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      ;
+      color: inherit;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    button.primary {
+      border: none;
+      ;
+      color: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .button-row {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .tab-btn {
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      ;
+      color: inherit;
+      padding: 8px 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      ;
+      color: inherit;
+      border-color: rgba(56, 189, 248, 0.7);
+    }
+
+    .tab-panel {
+      display: none;
+      gap: 10px;
+    }
+
+    .tab-panel.active {
+      display: grid;
+    }
+
+    .kernel-grid-5x5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .kernel-grid-5x5 input {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      ;
+      color: inherit;
+      padding: 6px 4px;
+      font-size: 11px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .check-row label {
+      font-size: 12px;
+      color: inherit;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--mi-teal);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      ;
+      border: 1px solid rgba(30, 64, 175, 0.7);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: inherit;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .mono {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    }
+
+    .viewer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .viewer-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(30, 64, 175, 0.8);
+      ;
+    }
+
+    .viewer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(30, 64, 175, 0.55);
+      font-size: 12px;
+    }
+
+    .viewer-head strong {
+      font-size: 13px;
+    }
+
+    .viewer-head span {
+      color: inherit;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      ;
+    }
+
+    .canvas-wrap.inactive {
+      outline: 1px dashed rgba(148, 163, 184, 0.25);
+    }
+
+    .view-canvas,
+    .overlay-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay-canvas.disabled {
+      cursor: not-allowed;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .chart-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(30, 64, 175, 0.8);
+      ;
+    }
+
+    .chart-card .viewer-head {
+      border-bottom: 1px solid rgba(30, 64, 175, 0.55);
+    }
+
+    .chart-canvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: inherit;
+      font-size: 11px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    @media (max-width: 1200px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+
+      .stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+
+      .viewer-grid,
+      .chart-grid,
+      .button-row,
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width:900px) {
+      .navbar {
+        padding: 8px 16px;
+      }
+
+      .navbar-menu {
+        display: none;
+      }
+    }
+
+    .exp-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .exp-card {
+      ;
+      border: 1px solid var(--mi-border);
+      border-radius: 16px;
+      padding: 14px;
+      ;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .swatch-card {
+      border: 1px solid var(--mi-border);
+      border-radius: 12px;
+      padding: 10px;
+      ;
+    }
+
+    .swatch-box {
+      height: 58px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+      ;
+    }
+
+    .swatch-title {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .swatch-meta {
+      font-size: 11px;
+      color: inherit;
+      line-height: 1.45;
+    }
+
+    .helper-text {
+      font-size: 11px;
+      color: inherit;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1180px) {
+      .exp-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .swatch-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .swatch-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    .detect-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 12px;
+    }
+
+    .detect-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .detect-meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .mini-card {
+      ;
+      border: 1px solid rgba(30, 64, 175, 0.7);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .blob-table-wrap {
+      max-height: 250px;
+      overflow: auto;
+      border: 1px solid rgba(30, 64, 175, 0.7);
+      border-radius: 12px;
+    }
+
+    .blob-table-wrap::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .blob-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .blob-table th,
+    .blob-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+      text-align: right;
+    }
+
+    .blob-table th:first-child,
+    .blob-table td:first-child {
+      text-align: left;
+    }
+
+    .blob-table thead th {
+      position: sticky;
+      top: 0;
+      ;
+      z-index: 1;
+    }
+
+    .detect-note {
+      font-size: 11px;
+      color: inherit;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 980px) {
+
+      .detect-grid,
+      .detect-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="tools.css">
+</head>
+<body class="imagetest3">
+  <div id="imageLoading" hidden role="status">
+    <span></span>
+    <progress aria-label="이미지 불러오기"></progress>
+  </div>
+
+  <div class="page">
+    <aside class="sidebar">
+      <div class="section-title">이미지 열기</div>
+        <div class="tool-grid">
+          <div class="button-row" id="samples">
+            <button data-src="sample.webp">예제 1</button>
+            <button data-src="sample.bmp">예제 2</button>
+            <button data-src="sample.png">예제 3</button>
+          </div>
+        <button id="dropZone" class="drop-zone">
+            파일 열기 · 드래그 · Ctrl+V<br>
+            <span class="helper-text">PNG / JPG / BMP / WEBP · 900만 화소 이하</span>
+        </button>
+        <button id="pasteCapture" style="width:100%;margin-top:6px">캡처 붙여넣기 · Ctrl+V</button>
+        <input id="fileInput" type="file" accept="image/*" style="display:none;" />
+        <div class="section-title">관심 영역 <small>ROI · px</small></div>
+        <div class="helper-text">이미지에서 드래그하거나 좌표와 크기를 입력하세요.</div>
+        <div id="roiFields">
+          <label>X<input type="number" min="0" id="roiX"></label>
+          <label>Y<input type="number" min="0" id="roiY"></label>
+          <label>폭<input type="number" min="1" id="roiW"></label>
+          <label>높이<input type="number" min="1" id="roiH"></label>
+        </div>
+        <div class="button-row">
+          <button id="applyRoi" class="primary">적용</button>
+          <button id="btnFit">전체 선택</button>
+          <button id="btnResetRoi">초기화</button>
+        </div>
+        <details id="displayOptions" open>
+        <summary>표시 설정</summary>
+        <div class="tool-row">
+          <label for="panelMode">ROI 입력 기준</label>
+          <select id="panelMode">
+            <option value="all">전체 패널 동시</option>
+            <option value="source">원본 패널 기준</option>
+          </select>
+        </div>
+        <div class="tool-row">
+          <label for="viewMode">표시 방식</label>
+          <select id="viewMode">
+            <option value="gray">채널 8비트 흑백</option>
+            <option value="convert">색공간 변환 확인</option>
+          </select>
+        </div>
+        <div class="tool-row">
+          <label for="channelMode">채널 그룹</label>
+          <select id="channelMode">
+            <option value="rgb">RGB 분리</option>
+            <option value="hsl">HSL 분리</option>
+            <option value="hsv" selected>HSV 분리</option>
+          </select>
+        </div>
+        <div class="tool-row">
+          <label for="convertMode">변환 보기</label>
+          <select id="convertMode">
+            <option value="rgb_to_hsv">RGB → HSV</option>
+            <option value="rgb_to_hsl">RGB → HSL</option>
+            <option value="hsv_to_rgb">HSV → RGB</option>
+            <option value="hsl_to_rgb">HSL → RGB</option>
+          </select>
+        </div>
+        <div class="tool-row">
+          <label for="histBins">히스토그램 Bin</label>
+          <input id="histBins" type="range" min="16" max="256" step="16" value="64">
+        </div>
+        <div class="tool-row">
+          <label for="profileSmooth">프로파일 평활</label>
+          <input id="profileSmooth" type="range" min="1" max="25" step="2" value="7">
+        </div>
+
+        </details>
+        <div class="tab-nav">
+          <button class="tab-btn active" type="button" data-tab="common">저장</button>
+          <button class="tab-btn" type="button" data-tab="kernel">필터</button>
+          <button class="tab-btn" type="button" data-tab="remap">채널 연산</button>
+          <button class="tab-btn" type="button" data-tab="detect">검출</button>
+        </div>
+
+        <div class="tab-panel active" data-tab-panel="common">
+          <div class="helper-text">분석 설정을 이 브라우저에 저장합니다.</div>
+          <div class="button-row">
+            <button id="btnSave1">저장 1</button>
+            <button id="btnSave2">저장 2</button>
+            <button id="btnSave3">저장 3</button>
+          </div>
+          <div class="button-row">
+            <button id="btnLoad1">불러오기 1</button>
+            <button id="btnLoad2">불러오기 2</button>
+            <button id="btnLoad3">불러오기 3</button>
+          </div>
+          <div class="button-row">
+            <button id="btnExportRoi">ROI 저장</button>
+            <button id="btnExportCsv">Blob CSV</button>
+            <button id="btnExportMask">Mask 저장</button>
+          </div>
+          <div class="button-row">
+            <button id="btnExportOverlay">Overlay 저장</button>
+          </div>
+          <div class="helper-text">현재 설정만 저장합니다. 이미지는 저장하지 않습니다. 길이 측정 ON 상태에서 원본 화면을 두 번 클릭하면 거리(px)가 표시됩니다.</div>
+        </div>
+
+        <div class="tab-panel" data-tab-panel="kernel">
+          <div class="section-title" style="margin-top:4px; font-size:13px;">Kernel Filter</div>
+          <div class="helper-text" style="margin:6px 0 8px 0;">· Low-pass: Blur / Gaussian <br>· High-pass: Sobel /
+            Laplacian
+            / Sharpen</div>
+          <div class="helper-text" style="margin:0 0 8px 0;">Kernel 값은 정수로 입력하고, 1/9 · 1/16 같은 나누기 값은 Offset에 그대로 입력하세요.
+            음수(-)는 주변 값을 빼서 경계를 강조합니다.</div>
+          <div class="tool-row">
+            <label for="kernelPreset">Kernel 프리셋</label>
+            <select id="kernelPreset">
+              <option value="none" selected>None</option>
+              <option value="blur3">Blur 3×3</option>
+              <option value="gaussian3">Gaussian 3×3</option>
+              <option value="sharpen3">Sharpen 3×3</option>
+              <option value="sobelx3">Sobel X 3×3</option>
+              <option value="sobely3">Sobel Y 3×3</option>
+              <option value="laplacian3">Laplacian 3×3</option>
+              <option value="canny">Sobel 에지</option>
+              <option value="custom">5×5 수동 입력</option>
+            </select>
+          </div>
+          <div class="tool-row">
+            <label for="kernelApplyRange">적용 범위</label>
+            <select id="kernelApplyRange">
+              <option value="all" selected>전체 이미지</option>
+              <option value="roi">현재 ROI만</option>
+            </select>
+          </div>
+          <div class="check-row"><label for="kernelNormalize">Normalize</label><input id="kernelNormalize"
+              type="checkbox" checked></div>
+          <div class="tool-row">
+            <label for="kernelOffset">Offset</label>
+            <input id="kernelOffset" type="text" value="0" placeholder="예: 0 또는 1/16" />
+          </div>
+          <div class="tool-row">
+            <label>Custom 5×5 Kernel</label>
+            <div class="kernel-grid-5x5" id="kernelGrid"></div>
+          </div>
+          <button class="primary" id="btnApplyKernel" type="button">Kernel 적용</button>
+          <div class="check-row"><label for="mkEnabled">다중 Kernel 미리보기</label><input id="mkEnabled" type="checkbox">
+          </div>
+          <div class="tool-row">
+            <label for="mkStage1">체인 1</label>
+            <select id="mkStage1">
+              <option value="none" selected>없음</option>
+              <option value="blur3">Blur 3×3</option>
+              <option value="gaussian3">Gaussian 3×3</option>
+              <option value="sharpen3">Sharpen 3×3</option>
+              <option value="sobelx3">Sobel X 3×3</option>
+              <option value="sobely3">Sobel Y 3×3</option>
+              <option value="laplacian3">Laplacian 3×3</option>
+              <option value="canny">Sobel 에지</option>
+            </select>
+          </div>
+          <div class="tool-row">
+            <label for="mkStage2">체인 2</label>
+            <select id="mkStage2">
+              <option value="none" selected>없음</option>
+              <option value="blur3">Blur 3×3</option>
+              <option value="gaussian3">Gaussian 3×3</option>
+              <option value="sharpen3">Sharpen 3×3</option>
+              <option value="sobelx3">Sobel X 3×3</option>
+              <option value="sobely3">Sobel Y 3×3</option>
+              <option value="laplacian3">Laplacian 3×3</option>
+              <option value="canny">Sobel 에지</option>
+            </select>
+          </div>
+          <div class="tool-row">
+            <label for="mkStage3">체인 3</label>
+            <select id="mkStage3">
+              <option value="none" selected>없음</option>
+              <option value="blur3">Blur 3×3</option>
+              <option value="gaussian3">Gaussian 3×3</option>
+              <option value="sharpen3">Sharpen 3×3</option>
+              <option value="sobelx3">Sobel X 3×3</option>
+              <option value="sobely3">Sobel Y 3×3</option>
+              <option value="laplacian3">Laplacian 3×3</option>
+              <option value="canny">Sobel 에지</option>
+            </select>
+          </div>
+          <div class="helper-text">안전 모드: 다중 Kernel은 아래 Kernel 결과 캔버스에만 적용됩니다. 원본 보기, 검출, Blob 계산은 기존 단일 Kernel 기준을
+            유지합니다.</div>
+        </div>
+
+        <div class="tab-panel" data-tab-panel="remap">
+          <div class="section-title" style="margin-top:4px; font-size:13px;">채널 재맵핑</div>
+          <div class="section-sub" style="font-size:11px;">선택 채널 값을 타깃 색공간의 지정 축으로 재매핑합니다.</div>
+          <div class="tool-row">
+            <label for="remapSource">소스 채널</label>
+            <select id="remapSource">
+              <option value="gray">Gray(GV)</option>
+              <option value="r">R</option>
+              <option value="g">G</option>
+              <option value="b">B</option>
+              <option value="hsv_h">HSV-H</option>
+              <option value="hsv_s">HSV-S</option>
+              <option value="hsv_v">HSV-V</option>
+              <option value="hsl_h">HSL-H</option>
+              <option value="hsl_s">HSL-S</option>
+              <option value="hsl_l">HSL-L</option>
+            </select>
+          </div>
+          <div class="tool-row">
+            <label for="remapTarget">타깃 색공간</label>
+            <select id="remapTarget">
+              <option value="hsl" selected>HSL</option>
+              <option value="hsv">HSV</option>
+              <option value="rgb">RGB</option>
+            </select>
+          </div>
+          <div class="tool-row">
+            <label for="remapSlot">타깃 슬롯</label>
+            <select id="remapSlot">
+              <option value="slot1" selected>슬롯 1</option>
+              <option value="slot2">슬롯 2</option>
+              <option value="slot3">슬롯 3</option>
+            </select>
+          </div>
+          <div class="tool-row">
+            <label for="remapFixedA" id="remapFixedALabel">고정값 A</label>
+            <input id="remapFixedA" type="number" min="0" max="360" step="1" value="100" />
+          </div>
+          <div class="tool-row">
+            <label for="remapFixedB" id="remapFixedBLabel">고정값 B</label>
+            <input id="remapFixedB" type="number" min="0" max="100" step="1" value="50" />
+          </div>
+
+          <div class="section-title" style="margin-top:10px; font-size:13px;">채널 연산</div>
+          <div class="section-sub" style="font-size:11px;">ROI 기준으로 두 채널을 픽셀 단위 연산합니다. 저장된 결과와 현재 채널을 섞어서 계산할 수 있습니다.
+          </div>
+          <div class="tool-row">
+            <label for="calcSourceA">입력 A</label>
+            <select id="calcSourceA">
+              <option value="gray">Gray(GV)</option>
+              <option value="r">R</option>
+              <option value="g">G</option>
+              <option value="b">B</option>
+              <option value="hsv_h">HSV-H</option>
+              <option value="hsv_s">HSV-S</option>
+              <option value="hsv_v" selected>HSV-V</option>
+              <option value="hsl_h">HSL-H</option>
+              <option value="hsl_s">HSL-S</option>
+              <option value="hsl_l">HSL-L</option>
+              <option value="saved1">저장 1</option>
+              <option value="saved2">저장 2</option>
+              <option value="saved3">저장 3</option>
+              <option value="processed1">전처리 1</option>
+              <option value="processed2">전처리 2</option>
+              <option value="processed3">전처리 3</option>
+            </select>
+          </div>
+          <div class="tool-row">
+            <label for="calcSourceB">입력 B</label>
+            <select id="calcSourceB">
+              <option value="gray">Gray(GV)</option>
+              <option value="r">R</option>
+              <option value="g">G</option>
+              <option value="b">B</option>
+              <option value="hsv_h">HSV-H</option>
+              <option value="hsv_s">HSV-S</option>
+              <option value="hsv_v">HSV-V</option>
+              <option value="hsl_h">HSL-H</option>
+              <option value="hsl_s">HSL-S</option>
+              <option value="hsl_l">HSL-L</option>
+              <option value="saved1">저장 1</option>
+              <option value="saved2">저장 2</option>
+              <option value="saved3">저장 3</option>
+              <option value="processed1">전처리 1</option>
+              <option value="processed2">전처리 2</option>
+              <option value="processed3">전처리 3</option>
+            </select>
+          </div>
+          <div class="tool-row">
+            <label for="calcOp">연산</label>
+            <select id="calcOp">
+              <option value="add">A + B</option>
+              <option value="sub" selected>A - B</option>
+              <option value="mul">A × B</option>
+              <option value="diff">|A - B|</option>
+              <option value="gt">A &gt; B</option>
+              <option value="lt">A &lt; B</option>
+              <option value="eq">A = B</option>
+            </select>
+          </div>
+          <button class="primary" id="btnRunCalc" type="button">채널 연산 실행</button>
+          <div class="helper-text" id="calcHelp">저장 1/2/3은 현재 화면에서 저장 버튼으로 보관한 채널 버퍼를 의미합니다.</div>
+        </div>
+
+        <div class="tab-panel" data-tab-panel="detect">
+          <div class="tool-row">
+            <label for="detectZoom">검출 화면 확대 · 드래그로 이동</label>
+            <input id="detectZoom" type="range" min="1" max="12" step="1" value="1">
+          </div>
+          <div class="section-title" style="margin-top:4px; font-size:13px;">자동 검출</div>
+          <div class="section-sub" style="font-size:11px;">ROI 내부에서 threshold mask와 connected-component blob을 생성합니다.
+          </div>
+          <div class="tool-row">
+            <label for="detectSource">검출 입력</label>
+            <select id="detectSource">
+              <option value="gray" selected>Gray(GV)</option>
+              <option value="c1">표시 채널 1</option>
+              <option value="c2">표시 채널 2</option>
+              <option value="c3">표시 채널 3</option>
+              <option value="diffMean">|v-mean|</option>
+            </select>
+          </div>
+          <div class="tool-row">
+            <label for="detectMode">Threshold 조건</label>
+            <select id="detectMode">
+              <option value="above">밝은 것</option>
+              <option value="below">어두운 것</option>
+              <option value="deviation" selected>차이가 큰 것</option>
+            </select>
+          </div>
+          <div class="check-row"><label for="detectInvert">마스크 반전</label><input id="detectInvert" type="checkbox"></div>
+          <div class="tool-row">
+            <label for="detectThreshold">임계값 <output id="thresholdValue"></output></label>
+            <input id="detectThreshold" type="range" min="0" max="255" step="1" value="170">
+          </div>
+          <div class="tool-row">
+            <button id="autoThreshold" title="현재 ROI의 값 분포에서 두 그룹을 분리합니다.">자동 임계값 (Otsu)</button>
+            <label for="detectMinArea">최소 Blob 면적(px²)</label>
+            <input id="detectMinArea" type="number" min="1" max="999999" step="1" value="25" />
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="card" id="imageToolbar">
+        <nav id="jump" aria-label="분석 화면">
+          <button data-section="viewer" aria-pressed="true">원본 · 채널</button>
+          <button data-section="experiment" aria-pressed="false">필터 · 연산</button>
+          <button data-section="charts" aria-pressed="false">그래프</button>
+          <button data-section="detection" aria-pressed="false">검출 결과</button>
+        </nav>
+        <span id="imageName" aria-live="polite"></span>
+        <button id="btnMeasure">길이 측정 OFF</button>
+      </div>
+      <section class="card" id="imageStats">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">RGB 평균</div>
+            <div class="stat-value mono" id="rgbAvg">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" id="spaceAvgLabel">HSV 평균</div>
+            <div class="stat-value mono" id="spaceAvg">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">RGB 메디안</div>
+            <div class="stat-value mono" id="rgbMedian">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" id="spaceMedianLabel">HSV 메디안</div>
+            <div class="stat-value mono" id="spaceMedian">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">RGB 표준편차</div>
+            <div class="stat-value mono" id="rgbStd">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" id="spaceStdLabel">HSV 표준편차</div>
+            <div class="stat-value mono" id="spaceStd">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">이미지 크기</div>
+            <div class="stat-value mono" id="imgSize">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ROI 크기</div>
+            <div class="stat-value mono" id="roiSize">-</div>
+          </div>
+        </div>
+        <div class="legend" style="margin-top:12px;">
+          <span class="legend-item"><span class="swatch" style="background:#fb7185;"></span>ROI 박스</span>
+          <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>프로파일 X</span>
+          <span class="legend-item"><span class="swatch" style="background:#22c55e;"></span>프로파일 Y</span>
+          <span class="legend-item"><span class="swatch" style="background:#9ca3af;"></span><span id="modeDesc">채널 8비트
+              흑백 표시</span></span>
+        </div>
+      </section>
+
+      <section class="viewer-grid" id="viewer" data-view>
+        <div class="viewer-card">
+          <div class="viewer-head"><strong>원본</strong><button id="singleView" aria-pressed="false">크게 보기</button><button id="moveRoi" aria-pressed="false">영역 이동</button><span id="metaOriginal" hidden>원본</span></div>
+          <div class="canvas-wrap"><canvas id="cvOriginal" class="view-canvas"></canvas><canvas id="ovOriginal"
+              class="overlay-canvas"></canvas></div>
+        </div>
+        <div class="viewer-card">
+          <div class="viewer-head"><strong id="title1">Hue</strong><span id="meta1">HSV-H</span></div>
+          <div class="canvas-wrap"><canvas id="cv1" class="view-canvas"></canvas><canvas id="ov1"
+              class="overlay-canvas"></canvas></div>
+        </div>
+        <div class="viewer-card">
+          <div class="viewer-head"><strong id="title2">Saturation</strong><span id="meta2">HSV-S</span></div>
+          <div class="canvas-wrap"><canvas id="cv2" class="view-canvas"></canvas><canvas id="ov2"
+              class="overlay-canvas"></canvas></div>
+        </div>
+        <div class="viewer-card">
+          <div class="viewer-head"><strong id="title3">Value</strong><span id="meta3">HSV-V</span></div>
+          <div class="canvas-wrap"><canvas id="cv3" class="view-canvas"></canvas><canvas id="ov3"
+              class="overlay-canvas"></canvas></div>
+        </div>
+      </section>
+
+
+
+      <section class="exp-grid" id="experiment" data-view hidden>
+        <div id="filterSource">
+          <div id="filterMount"></div>
+          <label>필터 적용 범위 <select id="filterRange"><option value="all">전체 이미지</option><option value="roi">현재 ROI만</option></select></label>
+          <div class="helper-text">원본을 드래그해 ROI를 정하세요. 채널 연산과 평균값은 선택 영역 기준입니다.</div>
+        </div>
+        <div class="exp-card">
+          <div class="viewer-head"><strong>Kernel 결과</strong><span class="mono" id="kernelMeta">원본 기준</span></div>
+          <div class="canvas-wrap"><canvas id="cvKernel" class="view-canvas"></canvas></div>
+          <div class="helper-text">첫 번째 필터는 채널·통계·검출에 적용됩니다. 추가 다단 필터는 미리보기에만 적용됩니다.</div>
+        </div>
+        <div class="exp-card">
+          <div class="viewer-head"><strong id="remapTitle">채널 매핑 결과</strong><span class="mono" id="remapMeta">-</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="cvRemap" class="view-canvas"></canvas></div>
+          <div class="helper-text" id="remapSentence">선택한 조건이 여기에 문장으로 표시됩니다.</div>
+        </div>
+        <div class="exp-card">
+          <div class="viewer-head"><strong>채널 연산 결과</strong><span class="mono" id="calcMeta">-</span></div>
+          <div class="canvas-wrap"><canvas id="cvCalc" class="view-canvas"></canvas></div>
+          <div class="helper-text" id="calcSentence">A/B와 연산을 선택하면 ROI 기준 결과가 표시됩니다.</div>
+        </div>
+        <div class="exp-card">
+          <div class="viewer-head"><strong>ROI 평균 기준 변환 비교</strong><span class="mono">평균값 기준</span></div>
+          <div class="swatch-grid">
+            <div class="swatch-card">
+              <div id="swRgb" class="swatch-box"></div>
+              <div class="swatch-title">ROI 평균 RGB</div>
+              <div id="txtRgb" class="swatch-meta">-</div>
+            </div>
+            <div class="swatch-card">
+              <div id="swHsv" class="swatch-box"></div>
+              <div class="swatch-title">ROI 평균 RGB → HSV</div>
+              <div id="txtHsv" class="swatch-meta">-</div>
+            </div>
+            <div class="swatch-card">
+              <div id="swGvHsl" class="swatch-box"></div>
+              <div class="swatch-title">GV → HSL Pseudo</div>
+              <div id="txtGvHsl" class="swatch-meta">-</div>
+            </div>
+            <div class="swatch-card">
+              <div id="swRemap" class="swatch-box"></div>
+              <div class="swatch-title">현재 재매핑 결과</div>
+              <div id="txtRemap" class="swatch-meta">-</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chart-grid" id="charts" data-view hidden>
+        <div id="chartControls">
+          <label>그래프 채널 <select id="chartSpace"><option value="rgb">RGB</option><option value="hsv">HSV</option><option value="hsl">HSL</option></select></label>
+          <div id="chartChannels" role="group" aria-label="그래프 표시 채널"></div>
+          <span class="helper-text">RGB 기준 히스토그램은 유지 · 선택 채널은 옆 히스토그램과 X·Y에 적용 (0~255)</span>
+        </div>
+        <div id="chartSource">
+          <div id="chartMount"></div>
+          <div id="chartRoi"></div>
+          <div class="helper-text">원본을 드래그하거나 ‘영역 이동’으로 같은 크기를 유지하세요. X·Y 그래프에 마우스를 올리면 원본 위치와 채널값을 볼 수 있습니다.<br>H는 무채색을 제외한 원형 평균입니다. 방향이 없으면 —로 표시합니다.</div>
+        </div>
+        <div class="chart-card">
+          <div class="viewer-head"><strong>RGB Histogram</strong><span class="mono" id="histInfo">Bins 64</span></div>
+          <canvas id="histRgb" class="chart-canvas"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="viewer-head"><strong id="spaceHistTitle">HSV Histogram</strong><span class="mono"
+              id="spaceHistLegend">H / S / V</span></div>
+          <canvas id="histSpace" class="chart-canvas"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="viewer-head"><strong>X Profile (RGB)</strong><span class="mono" id="profileXInfo">-</span></div>
+          <canvas id="profileX" class="chart-canvas"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="viewer-head"><strong>Y Profile (RGB)</strong><span class="mono" id="profileYInfo">-</span></div>
+          <canvas id="profileY" class="chart-canvas"></canvas>
+        </div>
+      </section>
+
+
+
+
+      <section class="card" id="detection" data-view hidden>
+        <div class="notice">8비트 RGB 기준 · 거리 px, 면적 px² · 형상은 축에 정렬된 단순 도형의 추정치입니다. 양불 판정에는 실물 검증이 필요합니다.</div>
+        <div class="viewer-head"><strong>자동 검출</strong><span class="mono" id="detectSummary">ROI 기준</span></div>
+        <div class="detect-grid">
+          <div class="detect-stack">
+            <div class="viewer-card">
+              <div class="viewer-head"><strong>Binary Mask</strong><span class="mono" id="detectMaskMeta">Threshold
+                  25</span></div>
+              <div class="canvas-wrap"><canvas id="cvDetectMask" class="view-canvas"></canvas></div>
+            </div>
+            <div class="viewer-card">
+              <div class="viewer-head"><strong>Blob Overlay</strong><span class="mono" id="detectBlobMeta">0
+                  blobs</span></div>
+              <div class="canvas-wrap"><canvas id="cvDetectOverlay" class="view-canvas"></canvas></div>
+            </div>
+          </div>
+          <div class="detect-stack">
+            <div class="detect-meta">
+              <div class="mini-card">
+                <div class="stat-label">Threshold</div>
+                <div class="stat-value mono" id="detValThreshold">25</div>
+              </div>
+              <div class="mini-card">
+                <div class="stat-label">Mask Pixel</div>
+                <div class="stat-value mono" id="detValPixels">0</div>
+              </div>
+              <div class="mini-card">
+                <div class="stat-label">Blob Count</div>
+                <div class="stat-value mono" id="detValCount">0</div>
+              </div>
+              <div class="mini-card">
+                <div class="stat-label">Largest Blob</div>
+                <div class="stat-value mono" id="detValLargest">0</div>
+              </div>
+              <div class="mini-card">
+                <div class="stat-label">ROI Zoom</div>
+                <div class="stat-value mono" id="detValZoom">1x</div>
+              </div>
+              <div class="mini-card">
+                <div class="stat-label">측정 거리</div>
+                <div class="stat-value mono" id="measureDist">-</div>
+              </div>
+              <div class="mini-card">
+                <div class="stat-label">거리 측정</div>
+                <div class="stat-value mono" id="detValMeasure">-</div>
+              </div>
+            </div>
+            <div id="blobActions"><strong id="blobSelection">행을 선택하면 해당 Blob만 확대됩니다.</strong><button id="allBlobs" disabled>전체 보기</button></div>
+            <div class="blob-table-wrap">
+              <table class="blob-table">
+                <thead>
+                  <tr>
+                    <th>Blob</th>
+                    <th>Area</th>
+                    <th>W</th>
+                    <th>H</th>
+                    <th>AR</th>
+                    <th>Fill</th>
+                    <th>Circ</th>
+                    <th>Shape</th>
+                    <th>CX</th>
+                    <th>CY</th>
+                  </tr>
+                </thead>
+                <tbody id="blobRows"></tbody>
+              </table>
+            </div>
+            <div class="detect-note">ROI 기준 4방향 연결 · Gray는 RGB 산술평균 · 마스크는 면적 필터 적용 전입니다. 표에는 면적순 최대 80개를 표시합니다. 경계에 걸친 물체는 잘릴 수 있습니다.</div>
+          </div>
+        </div>
+      </section>
+
+
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      ready: false,
+      img: null,
+      imageData: null,
+      sourceImageData: null,
+      hsvData: null,
+      hslData: null,
+      roi: { x: 0.25, y: 0.25, w: 0.5, h: 0.5 },
+      panelMode: 'all',
+      viewMode: 'gray',
+      channelMode: 'hsv',
+      convertMode: 'rgb_to_hsv',
+      bins: 64,
+      smooth: 7,
+      remapSource: 'gray',
+      remapTarget: 'hsl',
+      remapSlot: 'slot1',
+      remapFixedA: 100,
+      remapFixedB: 50,
+      calcSourceA: 'hsv_v',
+      calcSourceB: 'gray',
+      calcOp: 'sub',
+      savedChannels: { saved1: null, saved2: null, saved3: null },
+      processedChannels: { processed1: null, processed2: null, processed3: null },
+      detectSource: 'gray',
+      detectMode: 'deviation',
+      detectInvert: false,
+      detectThreshold: 25,
+      detectMinArea: 9,
+      detectZoom: 1,
+      detectPanX: 0,
+      detectPanY: 0,
+      measureMode: false,
+      measurePoints: [],
+      lastDetection: null,
+      lastDetectionAssets: null,
+      kernelPreset: 'none',
+      kernelApplyRange: 'all',
+      kernelNormalize: true,
+      kernelOffset: 0,
+      mkEnabled: false,
+      mkStage1: 'none',
+      mkStage2: 'none',
+      mkStage3: 'none',
+      kernelMatrix: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      dragging: false,
+      dragStart: null,
+      dragCurrent: null,
+    };
+
+    const refs = {
+      clock: document.getElementById('clock'),
+      dropZone: document.getElementById('dropZone'),
+      fileInput: document.getElementById('fileInput'),
+      panelMode: document.getElementById('panelMode'),
+      viewMode: document.getElementById('viewMode'),
+      channelMode: document.getElementById('channelMode'),
+      convertMode: document.getElementById('convertMode'),
+      histBins: document.getElementById('histBins'),
+      profileSmooth: document.getElementById('profileSmooth'),
+      remapSource: document.getElementById('remapSource'),
+      remapTarget: document.getElementById('remapTarget'),
+      remapSlot: document.getElementById('remapSlot'),
+      remapFixedA: document.getElementById('remapFixedA'),
+      remapFixedB: document.getElementById('remapFixedB'),
+      remapFixedALabel: document.getElementById('remapFixedALabel'),
+      remapFixedBLabel: document.getElementById('remapFixedBLabel'),
+      remapTitle: document.getElementById('remapTitle'),
+      remapMeta: document.getElementById('remapMeta'),
+      calcSourceA: document.getElementById('calcSourceA'),
+      calcSourceB: document.getElementById('calcSourceB'),
+      calcOp: document.getElementById('calcOp'),
+      btnRunCalc: document.getElementById('btnRunCalc'),
+      calcHelp: document.getElementById('calcHelp'),
+      btnResetRoi: document.getElementById('btnResetRoi'),
+      btnFit: document.getElementById('btnFit'),
+      btnSave1: document.getElementById('btnSave1'),
+      btnSave2: document.getElementById('btnSave2'),
+      btnSave3: document.getElementById('btnSave3'),
+      btnLoad1: document.getElementById('btnLoad1'),
+      btnLoad2: document.getElementById('btnLoad2'),
+      btnLoad3: document.getElementById('btnLoad3'),
+      btnMeasure: document.getElementById('btnMeasure'),
+      btnExportRoi: document.getElementById('btnExportRoi'),
+      btnExportMask: document.getElementById('btnExportMask'),
+      btnExportOverlay: document.getElementById('btnExportOverlay'),
+      btnExportCsv: document.getElementById('btnExportCsv'),
+      imgSize: document.getElementById('imgSize'),
+      roiSize: document.getElementById('roiSize'),
+      measureDist: document.getElementById('measureDist'),
+      rgbAvg: document.getElementById('rgbAvg'),
+      rgbMedian: document.getElementById('rgbMedian'),
+      rgbStd: document.getElementById('rgbStd'),
+      spaceAvgLabel: document.getElementById('spaceAvgLabel'),
+      spaceAvg: document.getElementById('spaceAvg'),
+      spaceMedianLabel: document.getElementById('spaceMedianLabel'),
+      spaceMedian: document.getElementById('spaceMedian'),
+      spaceStdLabel: document.getElementById('spaceStdLabel'),
+      spaceStd: document.getElementById('spaceStd'),
+      modeDesc: document.getElementById('modeDesc'),
+      title1: document.getElementById('title1'), meta1: document.getElementById('meta1'),
+      title2: document.getElementById('title2'), meta2: document.getElementById('meta2'),
+      title3: document.getElementById('title3'), meta3: document.getElementById('meta3'),
+      histInfo: document.getElementById('histInfo'),
+      spaceHistTitle: document.getElementById('spaceHistTitle'),
+      spaceHistLegend: document.getElementById('spaceHistLegend'),
+      profileXInfo: document.getElementById('profileXInfo'),
+      profileYInfo: document.getElementById('profileYInfo'),
+      view: {
+        original: { canvas: document.getElementById('cvOriginal'), overlay: document.getElementById('ovOriginal') },
+        p1: { canvas: document.getElementById('cv1'), overlay: document.getElementById('ov1') },
+        p2: { canvas: document.getElementById('cv2'), overlay: document.getElementById('ov2') },
+        p3: { canvas: document.getElementById('cv3'), overlay: document.getElementById('ov3') },
+      },
+      charts: {
+        histRgb: document.getElementById('histRgb'),
+        histSpace: document.getElementById('histSpace'),
+        profileX: document.getElementById('profileX'),
+        profileY: document.getElementById('profileY'),
+      },
+      kernelCanvas: document.getElementById('cvKernel'),
+      kernelMeta: document.getElementById('kernelMeta'),
+      remapSentence: document.getElementById('remapSentence'),
+      remapCanvas: document.getElementById('cvRemap'),
+      calcMeta: document.getElementById('calcMeta'),
+      calcSentence: document.getElementById('calcSentence'),
+      calcCanvas: document.getElementById('cvCalc'),
+      detectSource: document.getElementById('detectSource'),
+      detectMode: document.getElementById('detectMode'),
+      detectInvert: document.getElementById('detectInvert'),
+      detectThreshold: document.getElementById('detectThreshold'),
+      detectMinArea: document.getElementById('detectMinArea'),
+      detectZoom: document.getElementById('detectZoom'),
+      detValZoom: document.getElementById('detValZoom'),
+      tabBtns: document.querySelectorAll('.tab-btn'),
+      tabPanels: document.querySelectorAll('.tab-panel'),
+      kernelPreset: document.getElementById('kernelPreset'),
+      kernelApplyRange: document.getElementById('kernelApplyRange'),
+      kernelNormalize: document.getElementById('kernelNormalize'),
+      kernelOffset: document.getElementById('kernelOffset'),
+      kernelGrid: document.getElementById('kernelGrid'),
+      btnApplyKernel: document.getElementById('btnApplyKernel'),
+      mkEnabled: document.getElementById('mkEnabled'),
+      mkStage1: document.getElementById('mkStage1'),
+      mkStage2: document.getElementById('mkStage2'),
+      mkStage3: document.getElementById('mkStage3'),
+      detectSummary: document.getElementById('detectSummary'),
+      detectMaskMeta: document.getElementById('detectMaskMeta'),
+      detectBlobMeta: document.getElementById('detectBlobMeta'),
+      detValThreshold: document.getElementById('detValThreshold'),
+      detValPixels: document.getElementById('detValPixels'),
+      detValCount: document.getElementById('detValCount'),
+      detValLargest: document.getElementById('detValLargest'),
+      detValMeasure: document.getElementById('detValMeasure'),
+      blobRows: document.getElementById('blobRows'),
+      detectMaskCanvas: document.getElementById('cvDetectMask'),
+      detectOverlayCanvas: document.getElementById('cvDetectOverlay'),
+      swRgb: document.getElementById('swRgb'),
+      swHsv: document.getElementById('swHsv'),
+      swGvHsl: document.getElementById('swGvHsl'),
+      swRemap: document.getElementById('swRemap'),
+      txtRgb: document.getElementById('txtRgb'),
+      txtHsv: document.getElementById('txtHsv'),
+      txtGvHsl: document.getElementById('txtGvHsl'),
+      txtRemap: document.getElementById('txtRemap'),
+    };
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      let h = 0; const s = max === 0 ? 0 : d / max; const v = max;
+      if (d !== 0) {
+        switch (max) {
+          case r: h = ((g - b) / d + (g < b ? 6 : 0)); break;
+          case g: h = ((b - r) / d + 2); break;
+          default: h = ((r - g) / d + 4); break;
+        }
+        h *= 60;
+      }
+      return { h, s: s * 100, v: v * 100 };
+    }
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      let h = 0, s = 0; const l = (max + min) / 2;
+      if (d !== 0) {
+        s = d / (1 - Math.abs(2 * l - 1));
+        switch (max) {
+          case r: h = ((g - b) / d + (g < b ? 6 : 0)); break;
+          case g: h = ((b - r) / d + 2); break;
+          default: h = ((r - g) / d + 4); break;
+        }
+        h *= 60;
+      }
+      return { h, s: s * 100, l: l * 100 };
+    }
+    function hsvToRgb(h, s, v) {
+      s /= 100; v /= 100;
+      const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) [r, g, b] = [c, x, 0];
+      else if (h < 120) [r, g, b] = [x, c, 0];
+      else if (h < 180) [r, g, b] = [0, c, x];
+      else if (h < 240) [r, g, b] = [0, x, c];
+      else if (h < 300) [r, g, b] = [x, 0, c];
+      else[r, g, b] = [c, 0, x];
+      return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
+    }
+    function hslToRgb(h, s, l) {
+      s /= 100; l /= 100;
+      const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) [r, g, b] = [c, x, 0];
+      else if (h < 120) [r, g, b] = [x, c, 0];
+      else if (h < 180) [r, g, b] = [0, c, x];
+      else if (h < 240) [r, g, b] = [0, x, c];
+      else if (h < 300) [r, g, b] = [x, 0, c];
+      else[r, g, b] = [c, 0, x];
+      return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
+    }
+
+    function getCanvasSize(canvas) {
+      const rect = canvas.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(1, Math.round(rect.width * dpr)); const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      return { width: w, height: h };
+    }
+
+    function normalizeRoi(roi) {
+      let { x, y, w, h } = roi;
+      if (w < 0) { x += w; w = Math.abs(w); } if (h < 0) { y += h; h = Math.abs(h); }
+      x = clamp(x, 0, 1); y = clamp(y, 0, 1); w = clamp(w, 0.001, 1 - x); h = clamp(h, 0.001, 1 - y);
+      return { x, y, w, h };
+    }
+
+    const STORAGE_PREFIX = 'mi_nexus_image_slot_';
+
+    function collectConfig() {
+      return {
+        roi: { ...state.roi },
+        panelMode: state.panelMode,
+        viewMode: state.viewMode,
+        channelMode: state.channelMode,
+        convertMode: state.convertMode,
+        bins: state.bins,
+        smooth: state.smooth,
+        remapSource: state.remapSource,
+        remapTarget: state.remapTarget,
+        remapSlot: state.remapSlot,
+        remapFixedA: state.remapFixedA,
+        remapFixedB: state.remapFixedB,
+        calcSourceA: state.calcSourceA,
+        calcSourceB: state.calcSourceB,
+        calcOp: state.calcOp,
+        detectSource: state.detectSource,
+        detectMode: state.detectMode,
+        detectInvert: state.detectInvert,
+        detectThreshold: state.detectThreshold,
+        detectMinArea: state.detectMinArea,
+        detectZoom: state.detectZoom,
+        kernelPreset: state.kernelPreset,
+        kernelApplyRange: state.kernelApplyRange,
+        kernelNormalize: state.kernelNormalize,
+        kernelOffset: String(state.kernelOffset),
+        mkEnabled: state.mkEnabled,
+        mkStage1: state.mkStage1,
+        mkStage2: state.mkStage2,
+        mkStage3: state.mkStage3,
+        kernelMatrix: Array.isArray(state.kernelMatrix) ? state.kernelMatrix.slice() : kernelPresetMatrix('none'),
+      };
+    }
+
+    function applyControlsFromState() {
+      refs.panelMode.value = state.panelMode;
+      refs.viewMode.value = state.viewMode;
+      refs.channelMode.value = state.channelMode;
+      refs.convertMode.value = state.convertMode;
+      refs.histBins.value = String(state.bins);
+      refs.profileSmooth.value = String(state.smooth);
+      refs.remapSource.value = state.remapSource;
+      refs.remapTarget.value = state.remapTarget;
+      refs.remapSlot.value = state.remapSlot;
+      refs.remapFixedA.value = String(state.remapFixedA);
+      refs.remapFixedB.value = String(state.remapFixedB);
+      refs.detectSource.value = state.detectSource;
+      refs.detectMode.value = state.detectMode;
+      refs.detectInvert.checked = !!state.detectInvert;
+      refs.detectThreshold.value = String(state.detectThreshold);
+      refs.detectMinArea.value = String(state.detectMinArea);
+      refs.detectZoom.value = String(state.detectZoom);
+      refs.detValZoom.textContent = `${state.detectZoom}x`;
+      refs.measureDist.textContent = getMeasureDistance() > 0 ? `${getMeasureDistance().toFixed(1)} px` : '-';
+      if (refs.detValMeasure) refs.detValMeasure.textContent = getMeasureDistance() > 0 ? getMeasureDistance().toFixed(1) : '-';
+      if (refs.btnMeasure) {
+        refs.btnMeasure.textContent = state.measureMode
+          ? (state.measurePoints.length === 2 ? `${getMeasureDistance().toFixed(1)} px · 측정 종료` : '원본에서 두 점 선택 · 종료')
+          : '길이 측정';
+        refs.btnMeasure.setAttribute('aria-pressed', state.measureMode);
+        refs.btnMeasure.classList.toggle('primary', state.measureMode);
+      }
+      refs.kernelPreset.value = state.kernelPreset;
+      refs.kernelApplyRange.value = state.kernelApplyRange;
+      refs.kernelNormalize.checked = !!state.kernelNormalize;
+      refs.kernelOffset.value = String(state.kernelOffset);
+      refs.mkEnabled.checked = !!state.mkEnabled;
+      refs.mkStage1.value = state.mkStage1;
+      refs.mkStage2.value = state.mkStage2;
+      refs.mkStage3.value = state.mkStage3;
+      syncKernelGrid();
+      updateRemapLabels();
+    }
+
+    function applyConfig(config) {
+      if (!config || typeof config !== 'object') return;
+      state.roi = normalizeRoi(config.roi || state.roi);
+      state.panelMode = config.panelMode ?? state.panelMode;
+      state.viewMode = config.viewMode ?? state.viewMode;
+      state.channelMode = config.channelMode ?? state.channelMode;
+      state.convertMode = config.convertMode ?? state.convertMode;
+      state.bins = Number(config.bins ?? state.bins);
+      state.smooth = Number(config.smooth ?? state.smooth);
+      state.remapSource = config.remapSource ?? state.remapSource;
+      state.remapTarget = config.remapTarget ?? state.remapTarget;
+      state.remapSlot = config.remapSlot ?? state.remapSlot;
+      state.remapFixedA = Number(config.remapFixedA ?? state.remapFixedA);
+      state.remapFixedB = Number(config.remapFixedB ?? state.remapFixedB);
+      state.detectSource = config.detectSource ?? state.detectSource;
+      state.detectMode = config.detectMode ?? state.detectMode;
+      state.detectInvert = !!(config.detectInvert ?? state.detectInvert);
+      state.detectThreshold = Number(config.detectThreshold ?? state.detectThreshold);
+      state.detectMinArea = Math.max(1, Number(config.detectMinArea ?? state.detectMinArea));
+      state.detectZoom = Math.max(1, Number(config.detectZoom ?? state.detectZoom));
+      state.detectPanX = 0;
+      state.detectPanY = 0;
+      state.measureMode = false;
+      state.measurePoints = [];
+      state.kernelPreset = config.kernelPreset ?? state.kernelPreset;
+      state.kernelApplyRange = config.kernelApplyRange ?? state.kernelApplyRange;
+      state.kernelNormalize = !!(config.kernelNormalize ?? state.kernelNormalize);
+      state.kernelOffset = String(config.kernelOffset ?? state.kernelOffset);
+      state.mkEnabled = !!(config.mkEnabled ?? state.mkEnabled);
+      state.mkStage1 = config.mkStage1 ?? state.mkStage1;
+      state.mkStage2 = config.mkStage2 ?? state.mkStage2;
+      state.mkStage3 = config.mkStage3 ?? state.mkStage3;
+      if (Array.isArray(config.kernelMatrix) && config.kernelMatrix.length === 25) {
+        state.kernelMatrix = config.kernelMatrix.map(v => Number(v) || 0);
+      }
+      applyControlsFromState();
+      if (state.ready) {
+        applyKernelPipeline();
+        updateModeUI();
+        applyPanelMode();
+        renderAll();
+      }
+    }
+
+    function saveConfig(slot) {
+      localStorage.setItem(`${STORAGE_PREFIX}${slot}`, JSON.stringify(collectConfig()));
+      updateSlotButtons();
+    }
+
+    function loadConfig(slot) {
+      const raw = localStorage.getItem(`${STORAGE_PREFIX}${slot}`);
+      if (!raw) return;
+      try {
+        applyConfig(JSON.parse(raw));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function updateSlotButtons() {
+      [1, 2, 3].forEach(slot => {
+        const has = !!localStorage.getItem(`${STORAGE_PREFIX}${slot}`);
+        const saveBtn = refs[`btnSave${slot}`];
+        const loadBtn = refs[`btnLoad${slot}`];
+        if (saveBtn) {
+          saveBtn.textContent = has ? `저장 ${slot} ●` : `저장 ${slot}`;
+          saveBtn.classList.toggle('primary', has);
+        }
+        if (loadBtn) {
+          loadBtn.disabled = !has;
+          loadBtn.style.opacity = has ? '1' : '0.45';
+          loadBtn.style.cursor = has ? 'pointer' : 'not-allowed';
+        }
+      });
+    }
+
+    function cloneImageData(imgData) {
+      return new ImageData(new Uint8ClampedArray(imgData.data), imgData.width, imgData.height);
+    }
+    function cropImageData(imgData, sx, sy, sw, sh) {
+      const out = new ImageData(sw, sh);
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const src = ((sy + y) * imgData.width + (sx + x)) * 4;
+          const dst = (y * sw + x) * 4;
+          out.data[dst] = imgData.data[src]; out.data[dst + 1] = imgData.data[src + 1]; out.data[dst + 2] = imgData.data[src + 2]; out.data[dst + 3] = imgData.data[src + 3];
+        }
+      }
+      return out;
+    }
+    function kernelPresetMatrix(name) {
+      const embed3 = (m) => [0, 0, 0, 0, 0, 0, m[0], m[1], m[2], 0, 0, m[3], m[4], m[5], 0, 0, m[6], m[7], m[8], 0, 0, 0, 0, 0, 0];
+      const presets = {
+        none: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        blur3: embed3([1, 1, 1, 1, 1, 1, 1, 1, 1]),
+        gaussian3: embed3([1, 2, 1, 2, 4, 2, 1, 2, 1]),
+        sharpen3: embed3([0, -1, 0, -1, 5, -1, 0, -1, 0]),
+        sobelx3: embed3([-1, 0, 1, -2, 0, 2, -1, 0, 1]),
+        sobely3: embed3([-1, -2, -1, 0, 0, 0, 1, 2, 1]),
+        laplacian3: embed3([0, -1, 0, -1, 4, -1, 0, -1, 0]),
+        mean5: new Array(25).fill(1),
+        gaussian5: [1, 4, 6, 4, 1, 4, 16, 24, 16, 4, 6, 24, 36, 24, 6, 4, 16, 24, 16, 4, 1, 4, 6, 4, 1],
+        sharpen5: [0, -1, -1, -1, 0, -1, 2, -4, 2, -1, -1, -4, 13, -4, -1, -1, 2, -4, 2, -1, 0, -1, -1, -1, 0],
+        laplacian5: [0, 0, -1, 0, 0, 0, -1, -2, -1, 0, -1, -2, 16, -2, -1, 0, -1, -2, -1, 0, 0, 0, -1, 0, 0],
+        custom: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      };
+      return (presets[name] || presets.none).slice();
+    }
+    function parseOffsetValue(v) {
+      const s = String(v ?? '0').trim();
+      if (!s) return 0;
+      if (/^[-+]?\d+(?:\.\d+)?\s*\/\s*[-+]?\d+(?:\.\d+)?$/.test(s)) {
+        const [a, b] = s.split('/').map(x => Number(x.trim()));
+        if (isFinite(a) && isFinite(b) && Math.abs(b) > 1e-12) return a / b;
+      }
+      const n = Number(s);
+      return isFinite(n) ? n : 0;
+    }
+    function convolve5x5(srcImg, kernel, normalize = true, offset = 0, range = 'all') {
+      const src = srcImg.data, w = srcImg.width, h = srcImg.height;
+      const out = new ImageData(new Uint8ClampedArray(src), w, h);
+      let norm = normalize ? kernel.reduce((a, b) => a + b, 0) : 1;
+      if (!isFinite(norm) || Math.abs(norm) < 1e-9) norm = 1;
+      let rx0 = 0, ry0 = 0, rx1 = w, ry1 = h;
+      if (range === 'roi' && state.ready) {
+        rx0 = Math.max(2, Math.floor(state.roi.x * w)); ry0 = Math.max(2, Math.floor(state.roi.y * h));
+        rx1 = Math.min(w - 2, Math.floor((state.roi.x + state.roi.w) * w)); ry1 = Math.min(h - 2, Math.floor((state.roi.y + state.roi.h) * h));
+      }
+      for (let y = Math.max(2, ry0); y < Math.min(h - 2, ry1); y++) {
+        for (let x = Math.max(2, rx0); x < Math.min(w - 2, rx1); x++) {
+          let r = 0, g = 0, b = 0;
+          for (let ky = -2; ky <= 2; ky++) {
+            for (let kx = -2; kx <= 2; kx++) {
+              const si = ((y + ky) * w + (x + kx)) * 4;
+              const kv = kernel[(ky + 2) * 5 + (kx + 2)];
+              r += src[si] * kv; g += src[si + 1] * kv; b += src[si + 2] * kv;
+            }
+          }
+          const di = (y * w + x) * 4;
+          out.data[di] = clamp(Math.round(r / norm + offset), 0, 255);
+          out.data[di + 1] = clamp(Math.round(g / norm + offset), 0, 255);
+          out.data[di + 2] = clamp(Math.round(b / norm + offset), 0, 255);
+          out.data[di + 3] = 255;
+        }
+      }
+      return out;
+    }
+    function sobelMagnitude(srcImg, range = 'all') {
+      const kx = [-1, 0, 1, -2, 0, 2, -1, 0, 1], ky = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+      const src = srcImg.data, w = srcImg.width, h = srcImg.height;
+      const out = new ImageData(w, h);
+      let rx0 = 1, ry0 = 1, rx1 = w - 1, ry1 = h - 1;
+      if (range === 'roi' && state.ready) {
+        rx0 = Math.max(1, Math.floor(state.roi.x * w)); ry0 = Math.max(1, Math.floor(state.roi.y * h));
+        rx1 = Math.min(w - 1, Math.floor((state.roi.x + state.roi.w) * w)); ry1 = Math.min(h - 1, Math.floor((state.roi.y + state.roi.h) * h));
+      }
+      for (let i = 0; i < src.length; i += 4) { out.data[i] = src[i]; out.data[i + 1] = src[i + 1]; out.data[i + 2] = src[i + 2]; out.data[i + 3] = 255; }
+      for (let y = ry0; y < ry1; y++) for (let x = rx0; x < rx1; x++) {
+        let gx = 0, gy = 0;
+        for (let ky0 = -1; ky0 <= 1; ky0++) for (let kx0 = -1; kx0 <= 1; kx0++) {
+          const si = ((y + ky0) * w + (x + kx0)) * 4;
+          const gray = (src[si] + src[si + 1] + src[si + 2]) / 3;
+          const idx = (ky0 + 1) * 3 + (kx0 + 1);
+          gx += gray * kx[idx]; gy += gray * ky[idx];
+        }
+        const mag = clamp(Math.round(Math.sqrt(gx * gx + gy * gy)), 0, 255);
+        const di = (y * w + x) * 4; out.data[di] = mag; out.data[di + 1] = mag; out.data[di + 2] = mag;
+      }
+      return out;
+    }
+    function applyKernelPipeline() {
+      if (!state.sourceImageData) return;
+      let next = cloneImageData(state.sourceImageData);
+      if (state.kernelPreset !== 'none') {
+        if (state.kernelPreset === 'canny') next = sobelMagnitude(next, state.kernelApplyRange);
+        else next = convolve5x5(next, state.kernelMatrix, state.kernelNormalize, parseOffsetValue(state.kernelOffset), state.kernelApplyRange);
+      }
+      state.imageData = next;
+      buildCaches(state.imageData);
+    }
+    function buildCaches(imageData) {
+      const { data, width, height } = imageData;
+      const hsv = new Float32Array(width * height * 3);
+      const hsl = new Float32Array(width * height * 3);
+      for (let i = 0, p = 0; i < data.length; i += 4, p += 3) {
+        const hv = rgbToHsv(data[i], data[i + 1], data[i + 2]);
+        const hl = rgbToHsl(data[i], data[i + 1], data[i + 2]);
+        hsv[p] = hv.h; hsv[p + 1] = hv.s; hsv[p + 2] = hv.v;
+        hsl[p] = hl.h; hsl[p + 1] = hl.s; hsl[p + 2] = hl.l;
+      }
+      state.hsvData = hsv; state.hslData = hsl;
+    }
+
+    function initializeImage(img, name = '대체 예제') {
+      if (img.naturalWidth * img.naturalHeight > 9000000 || Math.max(img.naturalWidth, img.naturalHeight) > 8192) {
+        alert('900만 화소, 한 변 8192px 이하의 이미지만 지원합니다. 원본에서 관심 영역을 잘라 열어 주세요. 이전 화면은 유지됩니다.');
+        return;
+      }
+      state.img = img;
+      const off = document.createElement('canvas'); off.width = img.naturalWidth; off.height = img.naturalHeight;
+      const ctx = off.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
+      state.sourceImageData = ctx.getImageData(0, 0, off.width, off.height);
+      state.roi = { x: 0.25, y: 0.25, w: 0.5, h: 0.5 };
+      state.ready = true;
+      applyKernelPipeline();
+      state.detectPanX = 0; state.detectPanY = 0; state.measureMode = false; state.measurePoints = []; state.lastDetection = null; state.lastDetectionAssets = null;
+      refs.imgSize.textContent = `${img.naturalWidth} × ${img.naturalHeight}`;
+      applyControlsFromState();
+      document.getElementById('imageName').textContent = `${name} · ${refs.imgSize.textContent} px`;
+      updateModeUI();
+      renderAll();
+    }
+
+    const loading = document.getElementById('imageLoading');
+    let loadId = 0, activeReader;
+    function beginLoad() {
+      loadId++;
+      activeReader?.abort();
+      loading.hidden = true;
+      return loadId;
+    }
+    async function loadImageFromFile(file) {
+      if (!file) return;
+      if (file.type && !file.type.startsWith('image/')) return alert('이미지 파일을 선택하세요.');
+      const id = beginLoad();
+      const bar = loading.querySelector('progress');
+      function show(text, fraction) {
+        if (id !== loadId) return;
+        loading.hidden = false;
+        loading.querySelector('span').textContent = text;
+        if (fraction === undefined) bar.removeAttribute('value');
+        else bar.value = fraction;
+      }
+      show('파일 읽는 중 · 0%', 0);
+      try {
+        const src = await new Promise((resolve,reject) => {
+          const reader = activeReader = new FileReader();
+          reader.onprogress = e => {
+            if (e.lengthComputable && e.total) show(`파일 읽는 중 · ${Math.floor(e.loaded/e.total*100)}%`,e.loaded/e.total);
+          };
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reader.onabort = reject;
+          reader.readAsDataURL(file);
+        });
+        if (id !== loadId) return;
+        show('이미지 해석 중…');
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        if (id !== loadId) return;
+        show('색상 채널과 관심 영역 분석 중…');
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (id === loadId) initializeImage(img, file.name);
+      } catch {
+        if (id === loadId) alert('이미지를 읽거나 분석하지 못했습니다. 파일 형식과 크기를 확인하세요.');
+      } finally {
+        if (id === loadId) { loading.hidden = true; activeReader = null; }
+      }
+    }
+
+    function updateModeUI() {
+      document.getElementById('filterRange').value=state.kernelApplyRange;
+      syncChartControls();
+      updateRemapLabels();
+      const gray = state.viewMode === 'gray';
+      let titles, metas, avgLabel, histTitle, histLegend, desc;
+      if (gray) {
+        const mode = state.channelMode;
+        if (mode === 'rgb') {
+          titles = ['Red', 'Green', 'Blue']; metas = ['RGB-R', 'RGB-G', 'RGB-B']; avgLabel = 'RGB 평균'; histTitle = 'RGB Histogram'; histLegend = 'R / G / B'; desc = 'RGB 채널을 각각 8비트 흑백으로 표시';
+        } else if (mode === 'hsl') {
+          titles = ['Hue', 'Saturation', 'Lightness']; metas = ['HSL-H', 'HSL-S', 'HSL-L']; avgLabel = 'HSL 평균'; histTitle = 'HSL Histogram'; histLegend = 'H / S / L'; desc = 'HSL 채널을 각각 8비트 흑백으로 표시';
+        } else {
+          titles = ['Hue', 'Saturation', 'Value']; metas = ['HSV-H', 'HSV-S', 'HSV-V']; avgLabel = 'HSV 평균'; histTitle = 'HSV Histogram'; histLegend = 'H / S / V'; desc = 'HSV 채널을 각각 8비트 흑백으로 표시';
+        }
+      } else {
+        const cm = state.convertMode;
+        if (cm === 'rgb_to_hsv') {
+          titles = ['Hue', 'Saturation', 'Value']; metas = ['RGB→HSV-H', 'RGB→HSV-S', 'RGB→HSV-V']; avgLabel = 'HSV 평균'; histTitle = 'RGB→HSV Histogram'; histLegend = 'H / S / V'; desc = '원본 RGB를 HSV로 변환한 결과 확인';
+        } else if (cm === 'rgb_to_hsl') {
+          titles = ['Hue', 'Saturation', 'Lightness']; metas = ['RGB→HSL-H', 'RGB→HSL-S', 'RGB→HSL-L']; avgLabel = 'HSL 평균'; histTitle = 'RGB→HSL Histogram'; histLegend = 'H / S / L'; desc = '원본 RGB를 HSL로 변환한 결과 확인';
+        } else if (cm === 'hsv_to_rgb') {
+          titles = ['Red', 'Green', 'Blue']; metas = ['HSV→RGB-R', 'HSV→RGB-G', 'HSV→RGB-B']; avgLabel = 'RGB 평균'; histTitle = 'HSV→RGB Histogram'; histLegend = 'R / G / B'; desc = 'HSV 값을 다시 RGB로 복원한 결과 확인';
+        } else {
+          titles = ['Red', 'Green', 'Blue']; metas = ['HSL→RGB-R', 'HSL→RGB-G', 'HSL→RGB-B']; avgLabel = 'RGB 평균'; histTitle = 'HSL→RGB Histogram'; histLegend = 'R / G / B'; desc = 'HSL 값을 다시 RGB로 복원한 결과 확인';
+        }
+      }
+      [refs.title1, refs.title2, refs.title3].forEach((el, i) => el.textContent = titles[i]);
+      [refs.meta1, refs.meta2, refs.meta3].forEach((el, i) => el.textContent = metas[i]);
+      refs.spaceAvgLabel.textContent = avgLabel;
+      refs.spaceMedianLabel.textContent = avgLabel.replace('평균', '메디안');
+      refs.spaceStdLabel.textContent = avgLabel.replace('평균', '표준편차');
+      refs.spaceHistTitle.textContent = histTitle;
+      refs.spaceHistLegend.textContent = histLegend;
+      refs.modeDesc.textContent = desc;
+    }
+
+    function getPanelTripletAt(pixIndex) {
+      const { data } = state.imageData; const p3 = (pixIndex / 4) * 3;
+      if (state.viewMode === 'gray') {
+        if (state.channelMode === 'rgb') return [data[pixIndex], data[pixIndex + 1], data[pixIndex + 2]];
+        if (state.channelMode === 'hsl') return [Math.round(state.hslData[p3] / 360 * 255), Math.round(state.hslData[p3 + 1] / 100 * 255), Math.round(state.hslData[p3 + 2] / 100 * 255)];
+        return [Math.round(state.hsvData[p3] / 360 * 255), Math.round(state.hsvData[p3 + 1] / 100 * 255), Math.round(state.hsvData[p3 + 2] / 100 * 255)];
+      }
+      if (state.convertMode === 'rgb_to_hsv') return [Math.round(state.hsvData[p3] / 360 * 255), Math.round(state.hsvData[p3 + 1] / 100 * 255), Math.round(state.hsvData[p3 + 2] / 100 * 255)];
+      if (state.convertMode === 'rgb_to_hsl') return [Math.round(state.hslData[p3] / 360 * 255), Math.round(state.hslData[p3 + 1] / 100 * 255), Math.round(state.hslData[p3 + 2] / 100 * 255)];
+      if (state.convertMode === 'hsv_to_rgb') {
+        const rgb = hsvToRgb(state.hsvData[p3], state.hsvData[p3 + 1], state.hsvData[p3 + 2]);
+        return [rgb.r, rgb.g, rgb.b];
+      }
+      const rgb = hslToRgb(state.hslData[p3], state.hslData[p3 + 1], state.hslData[p3 + 2]);
+      return [rgb.r, rgb.g, rgb.b];
+    }
+
+
+    function normTo255(v, max) { return clamp(Math.round((v / max) * 255), 0, 255); }
+    function sourceValueFromPixel(p, source) {
+      if (source === 'gray') return Math.round((p.r + p.g + p.b) / 3);
+      if (source === 'r') return p.r;
+      if (source === 'g') return p.g;
+      if (source === 'b') return p.b;
+      if (source === 'hsv_h') return normTo255(p.hsvH, 360);
+      if (source === 'hsv_s') return normTo255(p.hsvS, 100);
+      if (source === 'hsv_v') return normTo255(p.hsvV, 100);
+      if (source === 'hsl_h') return normTo255(p.hslH, 360);
+      if (source === 'hsl_s') return normTo255(p.hslS, 100);
+      if (source === 'hsl_l') return normTo255(p.hslL, 100);
+      return Math.round((p.r + p.g + p.b) / 3);
+    }
+    function remapValueToRgb(value255) {
+      const t = state.remapTarget, slot = state.remapSlot;
+      const A = Number(state.remapFixedA) || 0, B = Number(state.remapFixedB) || 0;
+      if (t === 'rgb') {
+        let r = A, g = slot === 'slot1' ? A : B, b = B;
+        if (slot === 'slot1') r = value255;
+        else if (slot === 'slot2') g = value255;
+        else b = value255;
+        return { r: clamp(Math.round(r), 0, 255), g: clamp(Math.round(g), 0, 255), b: clamp(Math.round(b), 0, 255) };
+      }
+      if (t === 'hsv') {
+        let h = A, s = slot === 'slot1' ? A : B, v = B;
+        if (slot === 'slot1') h = (value255 / 255) * 360;
+        else if (slot === 'slot2') s = (value255 / 255) * 100;
+        else v = (value255 / 255) * 100;
+        return hsvToRgb(clamp(h, 0, 360), clamp(s, 0, 100), clamp(v, 0, 100));
+      }
+      let h = A, s = slot === 'slot1' ? A : B, l = B;
+      if (slot === 'slot1') h = (value255 / 255) * 360;
+      else if (slot === 'slot2') s = (value255 / 255) * 100;
+      else l = (value255 / 255) * 100;
+      return hslToRgb(clamp(h, 0, 360), clamp(s, 0, 100), clamp(l, 0, 100));
+    }
+    function gvPseudoColor(gray255) { return hslToRgb((gray255 / 255) * 360, 100, 50); }
+    function updateRemapLabels() {
+      const target = state.remapTarget;
+      const slotNames = [...target.toUpperCase()];
+      refs.remapTitle.textContent = '채널 매핑 결과';
+      refs.remapSlot.innerHTML = slotNames.map((n, i) => `<option value="slot${i + 1}">${n}</option>`).join('');
+      refs.remapSlot.value = state.remapSlot;
+      const labels = slotNames.filter((_,i)=>state.remapSlot!==`slot${i+1}`);
+      for (const [i,key] of ['remapFixedA','remapFixedB'].entries()) {
+        const limit = target==='rgb' ? 255 : labels[i]==='H' ? 360 : 100;
+        refs[key+'Label'].textContent = `고정값 ${i?'B':'A'} (${labels[i]})`;
+        refs[key].max = limit;
+        refs[key].value = state[key] = clamp(state[key],0,limit);
+      }
+    }
+    function applyNamedKernel(srcImg, name) {
+      if (name === 'none') return cloneImageData(srcImg);
+      if (name === 'canny') return sobelMagnitude(srcImg, state.kernelApplyRange);
+      return convolve5x5(srcImg, kernelPresetMatrix(name), state.kernelNormalize, parseOffsetValue(state.kernelOffset), state.kernelApplyRange);
+    }
+    function buildMultiKernelPreviewImage() {
+      let next = cloneImageData(state.imageData);
+      if (!state.mkEnabled) return next;
+      for (const name of [state.mkStage1, state.mkStage2, state.mkStage3]) {
+        if (name && name !== 'none') next = applyNamedKernel(next, name);
+      }
+      return next;
+    }
+    function renderKernelPreview() {
+      if (!state.ready || !refs.kernelCanvas) return;
+      const previewImage = buildMultiKernelPreviewImage();
+      renderImageData(refs.kernelCanvas, previewImage);
+      const baseLabel = state.kernelPreset === 'none' ? '원본 기준' : `${refs.kernelPreset.options[refs.kernelPreset.selectedIndex].text} · ${state.kernelApplyRange === 'roi' ? 'ROI만' : '전체 이미지'}`;
+      const chain = [state.mkStage1, state.mkStage2, state.mkStage3].filter(v => v && v !== 'none');
+      refs.kernelMeta.textContent = chain.length ? `${baseLabel} → ${chain.join(' → ')}` : baseLabel;
+    }
+    function buildGrayImageData(width, height, values) {
+      const out = new ImageData(width, height);
+      for (let i = 0; i < values.length; i++) {
+        const v = clamp(Math.round(values[i]), 0, 255);
+        const p = i * 4;
+        out.data[p] = v; out.data[p + 1] = v; out.data[p + 2] = v; out.data[p + 3] = 255;
+      }
+      return out;
+    }
+    function getStoredChannelValues(key, roiPixels) {
+      if (key === 'saved1' || key === 'saved2' || key === 'saved3') return state.savedChannels[key];
+      if (key === 'processed1' || key === 'processed2' || key === 'processed3') return state.processedChannels[key];
+      return channelValues(roiPixels,key);
+    }
+    function applyCalcOp(a, b, op) {
+      if (op === 'add') return clamp(a + b, 0, 255);
+      if (op === 'sub') return clamp(a - b + 128, 0, 255);
+      if (op === 'mul') return clamp((a * b) / 255, 0, 255);
+      if (op === 'diff') return Math.abs(a - b);
+      if (op === 'gt') return a > b ? 255 : 0;
+      if (op === 'lt') return a < b ? 255 : 0;
+      if (op === 'eq') return a === b ? 255 : 0;
+      return 0;
+    }
+    function renderCalcPreview(roi = extractRoi()) {
+      if (!state.ready || !refs.calcCanvas) return;
+      if (!roi) return;
+      const { pixels, rw, rh } = roi;
+      const arrA = getStoredChannelValues(state.calcSourceA, pixels);
+      const arrB = getStoredChannelValues(state.calcSourceB, pixels);
+      if (!arrA || !arrB || arrA.length !== pixels.length || arrB.length !== pixels.length) {
+        const blank = buildGrayImageData(rw, rh, new Array(rw * rh).fill(0));
+        renderImageData(refs.calcCanvas, blank);
+        refs.calcMeta.textContent = '입력 대기';
+        refs.calcSentence.textContent = '저장/전처리 채널 길이가 맞지 않거나 비어 있습니다.';
+        return;
+      }
+      const outVals = arrA.map((v, i) => Math.round(applyCalcOp(v, arrB[i], state.calcOp)));
+      renderImageData(refs.calcCanvas, buildGrayImageData(rw, rh, outVals));
+      const opLabel = refs.calcOp.options[refs.calcOp.selectedIndex]?.text || state.calcOp;
+      const aLabel = refs.calcSourceA.options[refs.calcSourceA.selectedIndex]?.text || state.calcSourceA;
+      const bLabel = refs.calcSourceB.options[refs.calcSourceB.selectedIndex]?.text || state.calcSourceB;
+      const minV = outVals.reduce((m, v) => Math.min(m, v), 255);
+      const maxV = outVals.reduce((m, v) => Math.max(m, v), 0);
+      const avgV = outVals.reduce((s, v) => s + v, 0) / (outVals.length || 1);
+      refs.calcMeta.textContent = `${aLabel} / ${bLabel} · ${opLabel}`;
+      refs.calcSentence.textContent = `ROI ${rw}×${rh} · min ${minV} · max ${maxV} · avg ${avgV.toFixed(1)}`;
+    }
+    function updateStoredChannels(roi = extractRoi()) {
+      if (!state.ready) return;
+      if (!roi) return;
+      const { pixels } = roi;
+      state.processedChannels.processed1 = pixels.c1;
+      state.processedChannels.processed2 = pixels.c2;
+      state.processedChannels.processed3 = pixels.c3;
+    }
+    function renderRemapPreview() {
+      if (!state.ready || !refs.remapCanvas) return;
+      const { width, height } = state.imageData;
+      const out = new ImageData(width, height);
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const idx = (y * width + x) * 4; const p3 = (y * width + x) * 3;
+        const p = {
+          r: state.imageData.data[idx], g: state.imageData.data[idx + 1], b: state.imageData.data[idx + 2],
+          hsvH: state.hsvData[p3], hsvS: state.hsvData[p3 + 1], hsvV: state.hsvData[p3 + 2],
+          hslH: state.hslData[p3], hslS: state.hslData[p3 + 1], hslL: state.hslData[p3 + 2]
+        };
+        const src = sourceValueFromPixel(p, state.remapSource);
+        const rgb = remapValueToRgb(src);
+        out.data[idx] = rgb.r; out.data[idx + 1] = rgb.g; out.data[idx + 2] = rgb.b; out.data[idx + 3] = 255;
+      }
+      renderImageData(refs.remapCanvas, out);
+      const slotName = refs.remapSlot.selectedOptions[0].text;
+      refs.remapMeta.textContent = `${refs.remapSource.options[refs.remapSource.selectedIndex].text} → ${state.remapTarget.toUpperCase()} ${slotName}`;
+      const srcLabel = refs.remapSource.options[refs.remapSource.selectedIndex].text;
+      if (state.remapTarget === 'hsl') refs.remapSentence.textContent = `${srcLabel} 값을 HSL의 ${slotName.replace('슬롯 ', '')}축에 넣고, 나머지는 고정값 A=${state.remapFixedA}, B=${state.remapFixedB}로 표시합니다.`;
+      else if (state.remapTarget === 'hsv') refs.remapSentence.textContent = `${srcLabel} 값을 HSV의 ${slotName.replace('슬롯 ', '')}축에 넣고, 나머지는 고정값 A=${state.remapFixedA}, B=${state.remapFixedB}로 표시합니다.`;
+      else refs.remapSentence.textContent = `${srcLabel} 값을 RGB의 ${slotName}에 넣고, 나머지 두 축은 고정값 A=${state.remapFixedA}, B=${state.remapFixedB}로 표시합니다.`;
+    }
+
+
+    function createGrayChannelImage(channelIndex) {
+      const { width, height, data } = state.imageData;
+      const out = new ImageData(width, height); const od = out.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const [a, b, c] = getPanelTripletAt(i);
+        const v = channelIndex === 0 ? a : channelIndex === 1 ? b : c;
+        od[i] = v; od[i + 1] = v; od[i + 2] = v; od[i + 3] = 255;
+      }
+      return out;
+    }
+
+    function drawContain(canvas, drawFn, iw=state.img.naturalWidth, ih=state.img.naturalHeight) {
+      const ctx = canvas.getContext('2d'); const { width: cw, height: ch } = getCanvasSize(canvas);
+      ctx.clearRect(0, 0, cw, ch);
+      const scale = Math.min(cw / iw, ch / ih); const dw = iw * scale, dh = ih * scale; const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+      drawFn(ctx, dx, dy, dw, dh);
+    }
+
+    function renderOriginal() {
+      drawContain(refs.view.original.canvas, (ctx, dx, dy, dw, dh) => { ctx.imageSmoothingEnabled = true; ctx.drawImage(state.img, dx, dy, dw, dh); });
+    }
+    function renderImageData(canvas, imageData) {
+      const tmp = document.createElement('canvas'); tmp.width = imageData.width; tmp.height = imageData.height; tmp.getContext('2d').putImageData(imageData, 0, 0);
+      drawContain(canvas, (ctx, dx, dy, dw, dh) => { ctx.imageSmoothingEnabled = true; ctx.drawImage(tmp, dx, dy, dw, dh); }, imageData.width, imageData.height);
+    }
+
+    function renderAll() {
+      if (!state.ready) return;
+      updateModeUI();
+      renderOriginal();
+      if (!document.getElementById('viewer').hidden) {
+        renderImageData(refs.view.p1.canvas, createGrayChannelImage(0));
+        renderImageData(refs.view.p2.canvas, createGrayChannelImage(1));
+        renderImageData(refs.view.p3.canvas, createGrayChannelImage(2));
+      }
+      if (!document.getElementById('experiment').hidden) {
+        renderKernelPreview();
+        renderRemapPreview();
+      }
+      applyPanelMode();
+      redrawAllOverlays();
+      updateAnalysis();
+    }
+
+    function getDrawRect(canvas) {
+      const { width: cw, height: ch } = getCanvasSize(canvas);
+      const iw = state.img?.naturalWidth || 1, ih = state.img?.naturalHeight || 1;
+      const scale = Math.min(cw / iw, ch / ih); const w = iw * scale, h = ih * scale;
+      return { x: (cw - w) / 2, y: (ch - h) / 2, w, h };
+    }
+
+    function drawOverlay(canvas) {
+      const ctx = canvas.getContext('2d'); const { width, height } = getCanvasSize(canvas); ctx.clearRect(0, 0, width, height);
+      if (!state.ready) return;
+      const rect = getDrawRect(canvas); const { x, y, w, h } = state.roi;
+      const rx = rect.x + x * rect.w, ry = rect.y + y * rect.h, rw = w * rect.w, rh = h * rect.h;
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h); ctx.clearRect(rx, ry, rw, rh);
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.strokeRect(rx, ry, rw, rh);
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+      ctx.beginPath(); ctx.moveTo(rx + rw / 2, ry); ctx.lineTo(rx + rw / 2, ry + rh); ctx.moveTo(rx, ry + rh / 2); ctx.lineTo(rx + rw, ry + rh / 2); ctx.stroke();
+      ctx.setLineDash([]);
+      const pxW = Math.max(1,Math.floor(w * state.img.naturalWidth+1e-8)), pxH = Math.max(1,Math.floor(h * state.img.naturalHeight+1e-8));
+      ctx.fillStyle = 'rgba(251,113,133,0.96)'; ctx.fillRect(rx + 6, ry + 6, 100, 22);
+      ctx.fillStyle = '#08111d'; ctx.font = `${Math.max(11, Math.round(width * 0.014))}px system-ui`; ctx.fillText(`${pxW} × ${pxH}`, rx + 13, ry + 21);
+      ctx.restore();
+      drawMeasureOnOverlay(canvas);
+    }
+    function redrawAllOverlays() { Object.values(refs.view).forEach(v => drawOverlay(v.overlay)); }
+
+    function applyPanelMode() {
+      Object.entries(refs.view).forEach(([k, v]) => {
+        const wrap = v.overlay.parentElement;
+        const disabled = state.panelMode === 'source' && k !== 'original';
+        v.overlay.classList.toggle('disabled', disabled);
+        wrap.classList.toggle('inactive', disabled);
+      });
+    }
+
+    function pointerToImageNorm(overlay, clientX, clientY) {
+      const dom = overlay.getBoundingClientRect(); const nx = (clientX - dom.left) / dom.width; const ny = (clientY - dom.top) / dom.height;
+      const rect = getDrawRect(overlay);
+      const xpx = nx * overlay.width, ypx = ny * overlay.height;
+      return { x: (xpx - rect.x) / rect.w, y: (ypx - rect.y) / rect.h };
+    }
+    const moveRoi = document.getElementById('moveRoi');
+    moveRoi.onclick = () => moveRoi.setAttribute('aria-pressed',moveRoi.getAttribute('aria-pressed')!=='true');
+    let movingBox;
+    function startDrag(panelKey, e) {
+      if (!state.ready) return;
+      state.dragging = true;
+      state.dragStart = pointerToImageNorm(refs.view[panelKey].overlay, e.clientX, e.clientY);
+      movingBox = !document.getElementById('viewer').hidden ? null : moveRoi.getAttribute('aria-pressed')==='true' ? {...state.roi} : null;
+      state.dragCurrent = state.dragStart; updateDragRoi(false);
+    }
+    function moveDrag(panelKey, e) {
+      if (!state.dragging) return;
+      state.dragCurrent = pointerToImageNorm(refs.view[panelKey].overlay, e.clientX, e.clientY); updateDragRoi(false);
+    }
+    function endDrag() { if (!state.dragging) return; state.dragging = false; updateDragRoi(true); state.dragStart = null; state.dragCurrent = null; }
+    let previewFrame = 0;
+    function updateDragRoi(commit) {
+      if (!state.dragStart || !state.dragCurrent) return;
+      const dx=state.dragCurrent.x-state.dragStart.x, dy=state.dragCurrent.y-state.dragStart.y;
+      state.roi = movingBox ? {...movingBox,x:clamp(movingBox.x+dx,0,1-movingBox.w),y:clamp(movingBox.y+dy,0,1-movingBox.h)}
+        : normalizeRoi({x:state.dragStart.x,y:state.dragStart.y,w:dx,h:dy});
+      redrawAllOverlays();
+      if (commit) {
+        cancelAnimationFrame(previewFrame);
+        previewFrame = 0;
+        if (state.kernelPreset !== 'none' && state.kernelApplyRange === 'roi') { applyKernelPipeline(); renderAll(); }
+        else updateAnalysis();
+      } else if (!previewFrame && !document.getElementById('charts').hidden) {
+        previewFrame = requestAnimationFrame(() => {
+          previewFrame = 0;
+          if (state.dragging) drawRoiCharts(extractRoi(true));
+        });
+      }
+    }
+
+    function bindDrag(overlay, panelKey) {
+      overlay.addEventListener('pointerdown', e => {
+        if (state.measureMode) return;
+        if (state.panelMode === 'source' && panelKey !== 'original') return;
+        overlay.setPointerCapture(e.pointerId); startDrag(panelKey, e);
+      });
+      overlay.addEventListener('pointermove', e => moveDrag(panelKey, e));
+      overlay.addEventListener('pointerup', endDrag);
+      overlay.addEventListener('pointerleave', endDrag);
+      overlay.addEventListener('pointercancel', endDrag);
+    }
+    Object.entries(refs.view).forEach(([k, v]) => bindDrag(v.overlay, k));
+
+
+    function getMeasureDistance() {
+      if (state.measurePoints.length !== 2) return 0;
+      const [a, b] = state.measurePoints;
+      return Math.hypot(b.x - a.x, b.y - a.y);
+    }
+    function drawMeasureOnOverlay(canvas) {
+      if (state.measurePoints.length === 0 || !state.ready) return;
+      const rect = getDrawRect(canvas); const ctx = canvas.getContext('2d');
+      const toCanvas = (pt) => ({ x: rect.x + (pt.x / state.img.naturalWidth) * rect.w, y: rect.y + (pt.y / state.img.naturalHeight) * rect.h });
+      const p1 = toCanvas(state.measurePoints[0]);
+      ctx.save();
+      ctx.fillStyle = 'rgba(56,189,248,0.98)';
+      ctx.beginPath(); ctx.arc(p1.x, p1.y, 4, 0, Math.PI * 2); ctx.fill();
+      if (state.measurePoints.length === 2) {
+        const p2 = toCanvas(state.measurePoints[1]);
+        ctx.beginPath(); ctx.arc(p2.x, p2.y, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(56,189,248,0.98)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        const dist = getMeasureDistance();
+        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        ctx.fillStyle = 'rgba(8,17,29,0.94)'; ctx.fillRect(mx - 34, my - 18, 68, 18);
+        ctx.fillStyle = 'rgba(125,211,252,1)'; ctx.font = '12px system-ui'; ctx.fillText(`${dist.toFixed(1)} px`, mx - 26, my - 5);
+      }
+      ctx.restore();
+    }
+    function extractRoi(preview=false) {
+      if (!state.ready) return null;
+      const { width, height, data } = state.imageData;
+      const px = v => Math.floor(v + 1e-8);
+      const rx = clamp(px(state.roi.x * width), 0, width - 1);
+      const ry = clamp(px(state.roi.y * height), 0, height - 1);
+      const rw = clamp(px(state.roi.w * width), 1, width - rx);
+      const rh = clamp(px(state.roi.h * height), 1, height - ry);
+      // Store channels contiguously instead of retaining one object per pixel.
+      const step = preview ? Math.ceil(Math.sqrt(rw*rh/65536)) : 1;
+      const size = Math.ceil(rw/step) * Math.ceil(rh/step);
+      const pixels = {length:size};
+      for (const key of ['r','g','b','c1','c2','c3']) pixels[key] = new Uint8Array(size);
+      for (const key of ['hsvH','hsvS','hsvV','hslS','hslL']) pixels[key] = new Float32Array(size);
+      pixels.hslH = pixels.hsvH;
+      let i = 0;
+      for (let y = ry; y < ry + rh; y+=step) {
+        for (let x = rx; x < rx + rw; x+=step) {
+          const idx = (y * width + x) * 4; const p3 = (y * width + x) * 3;
+          const trip = getPanelTripletAt(idx);
+          pixels.r[i]=data[idx]; pixels.g[i]=data[idx+1]; pixels.b[i]=data[idx+2];
+          pixels.hsvH[i]=state.hsvData[p3]; pixels.hsvS[i]=state.hsvData[p3+1]; pixels.hsvV[i]=state.hsvData[p3+2];
+          pixels.hslS[i]=state.hslData[p3+1]; pixels.hslL[i]=state.hslData[p3+2];
+          pixels.c1[i]=trip[0]; pixels.c2[i]=trip[1]; pixels.c3[i]=trip[2];
+          i++;
+        }
+      }
+      return { pixels, rx, ry, rw, rh, step };
+    }
+
+    function hueStats(pixels, median) {
+      let x=0, y=0, n=0;
+      const rad=Math.PI/180;
+      for (let i=0;i<pixels.length;i++) {
+        if (!pixels.hsvS[i]) continue;
+        const h=pixels.hsvH[i]*rad;
+        x+=Math.cos(h); y+=Math.sin(h); n++;
+      }
+      const strength=n ? Math.min(1,Math.hypot(x,y)/n) : 0;
+      if (strength<1e-7) return {mean:null,middle:null,std:null};
+      const center=Math.atan2(y,x)/rad;
+      const offsets=new Float32Array(n);
+      for (let i=0,j=0;i<pixels.length;i++) {
+        if (pixels.hsvS[i]) offsets[j++]=(pixels.hsvH[i]-center+540)%360-180;
+      }
+      const wrap=v=>Math.round(((v+360)%360)*10)%3600/10;
+      return {mean:wrap(center),middle:wrap(center+median(offsets)),std:Math.sqrt(-2*Math.log(strength))/rad};
+    }
+    function histogram(values, maxValue, bins, valid) {
+      const arr = new Array(bins).fill(0); const scale = bins / maxValue;
+      for (let j=0;j<values.length;j++) {
+        if (!valid || valid[j]) arr[clamp(Math.floor(values[j]*scale),0,bins-1)]++;
+      }
+      return arr;
+    }
+    function smooth(arr, w) {
+      const half = Math.floor(w / 2);
+      return arr.map((_, i) => { let s = 0, c = 0; for (let j = i - half; j <= i + half; j++) { if (j >= 0 && j < arr.length) { s += arr[j]; c++; } } return c ? s / c : 0; });
+    }
+    function clearCanvas(canvas) {
+      const ctx = canvas.getContext('2d'); const { width, height } = getCanvasSize(canvas); ctx.clearRect(0, 0, width, height); ctx.fillStyle = 'rgba(2,6,23,0.86)'; ctx.fillRect(0, 0, width, height); return { ctx, width, height };
+    }
+    function drawGrid(ctx, w, h) {
+      ctx.save(); ctx.strokeStyle = 'rgba(148,163,184,0.10)'; ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) { const y = 20 + ((h - 40) / 5) * i; ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(w - 14, y); ctx.stroke(); }
+      for (let i = 0; i <= 5; i++) { const x = 40 + ((w - 54) / 5) * i; ctx.beginPath(); ctx.moveTo(x, 14); ctx.lineTo(x, h - 20); ctx.stroke(); }
+      ctx.restore();
+    }
+    function drawHistogram(canvas, series) {
+      const { ctx, width, height } = clearCanvas(canvas); drawGrid(ctx, width, height);
+      const plotX = 40, plotY = 14, plotW = width - 54, plotH = height - 34; const maxY = Math.max(...series.flatMap(s => s.data), 1); const bins = series[0].data.length; const barW = plotW / bins;
+      series.forEach(s => { ctx.save(); ctx.globalAlpha = 0.4; ctx.fillStyle = s.color; s.data.forEach((v, i) => { const x = plotX + i * barW; const h = (v / maxY) * plotH; ctx.fillRect(x, plotY + plotH - h, Math.max(1, barW - 1), h); }); ctx.restore(); });
+      ctx.fillStyle = 'rgba(229,231,235,0.88)'; ctx.font = '11px system-ui'; ctx.fillText('0', 18, plotY + plotH + 2); ctx.fillText(String(maxY), 8, plotY + 8);
+      let lx = 48; series.forEach(s => { ctx.fillStyle = s.color; ctx.fillRect(lx, height - 12, 10, 10); ctx.fillStyle = 'rgba(229,231,235,0.9)'; ctx.fillText(s.name, lx + 14, height - 3); lx += 56; });
+    }
+    function drawLine(canvas, series) {
+      canvas.profileSeries = series;
+      const { ctx, width, height } = clearCanvas(canvas); drawGrid(ctx, width, height);
+      const plotX = 40, plotY = 14, plotW = width - 54, plotH = height - 34;
+      const maxY=255, maxN=series[0].data.length;
+      series.forEach(s => {
+        ctx.save(); ctx.strokeStyle=s.color; ctx.lineWidth=2; ctx.beginPath();
+        s.data.forEach((v,i)=>{
+          if (!Number.isFinite(v)) return;
+          const x=plotX+i/Math.max(1,maxN-1)*plotW, y=plotY+plotH-v/maxY*plotH;
+          if (!Number.isFinite(s.data[i-1]) || (s.name==='H' && Math.abs(s.data[i-1]-v)>127.5)) {
+            ctx.moveTo(x,y); ctx.lineTo(x+1,y);
+          } else ctx.lineTo(x,y);
+        });
+        ctx.stroke(); ctx.restore();
+      });
+      ctx.fillStyle = 'rgba(229,231,235,0.88)'; ctx.font = '11px system-ui'; ctx.fillText('0', 18, plotY + plotH + 2); ctx.fillText(maxY.toFixed(0), 8, plotY + 8);
+    }
+
+    for (const axis of ['X','Y']) {
+      const chart=refs.charts['profile'+axis];
+      const overlay=refs.view.original.overlay;
+      const text=document.getElementById('chartRoi');
+      chart.onpointermove=e=>{
+        if (state.dragging || !chart.profileSeries) return;
+        const series=chart.profileSeries;
+        const index=Math.round(clamp((e.offsetX*chart.width/chart.clientWidth-40)/(chart.width-54),0,1)*(series[0].data.length-1));
+        const {rx,ry,rw,rh}=chart.region;
+        const vertical=axis==='X';
+        const x=rx+(vertical ? index : 0), y=ry+(vertical ? 0 : index);
+        text.textContent=`${axis} ${vertical?x:y} px · `+series.map(s=>`${s.name} ${Number.isFinite(s.data[index])?s.data[index].toFixed(1):'—'}`).join(' · ');
+        drawOverlay(overlay);
+        const rect=getDrawRect(overlay),ctx=overlay.getContext('2d');
+        const sx=rect.w/state.imageData.width,sy=rect.h/state.imageData.height;
+        const left=rect.x+(x+(vertical ? .5 : 0))*sx,top=rect.y+(y+(vertical ? 0 : .5))*sy;
+        ctx.save();ctx.strokeStyle='#22d3ee';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,top);
+        ctx.lineTo(left+(vertical?0:rw*sx),top+(vertical?rh*sy:0));ctx.stroke();ctx.restore();
+      };
+      chart.onpointerleave=()=>{
+        if (!state.dragging && chart.region) {drawOverlay(overlay);text.textContent=chart.region.label;}
+      };
+    }
+    const chartSpace=document.getElementById('chartSpace');
+    const chartChannels=document.getElementById('chartChannels');
+    let visibleChannels=[true,true,true];
+    function syncChartControls() {
+      const space=state.viewMode==='gray'?state.channelMode:state.convertMode.split('_to_')[1];
+      if (chartChannels.dataset.space===space) return;
+      chartSpace.value=chartChannels.dataset.space=space;
+      visibleChannels=[true,true,true];
+      chartChannels.replaceChildren();
+      [...space.toUpperCase()].forEach((name,i)=>{
+        const btn=document.createElement('button');
+        btn.textContent=name;
+        btn.setAttribute('aria-pressed','true');
+        btn.onclick=()=>{
+          if (visibleChannels[i] && visibleChannels.filter(Boolean).length===1) return;
+          visibleChannels[i]=!visibleChannels[i];
+          [...chartChannels.children].forEach((el,j)=>el.setAttribute('aria-pressed',visibleChannels[j]));
+          if (state.ready) drawRoiCharts(extractRoi());
+        };
+        chartChannels.append(btn);
+      });
+    }
+    chartSpace.onchange=()=>{
+      state.viewMode=refs.viewMode.value='gray';
+      state.channelMode=refs.channelMode.value=chartSpace.value;
+      renderAll();
+    };
+    document.getElementById('filterRange').onchange=e=>{
+      refs.kernelApplyRange.value=e.target.value;
+      refs.kernelApplyRange.dispatchEvent(new Event('change'));
+    };
+    function buildProfiles(roi,space) {
+      const { pixels,step } = roi;
+      const rw=Math.ceil(roi.rw/step), rh=Math.ceil(roi.rh/step);
+      const profiles={x:[],y:[]};
+      for (let i=0;i<3;i++) {
+        if (!visibleChannels[i]) continue;
+        const hue=i===0 && space!=='rgb';
+        const values=pixels['c'+(i+1)];
+        const cols=new Array(rw).fill(0), rows=new Array(rh).fill(0);
+        const sinCols=new Array(rw).fill(0), sinRows=new Array(rh).fill(0);
+        for (let y=0,k=0;y<rh;y++) for(let x=0;x<rw;x++,k++) {
+          let value=values[k];
+          if (hue) {
+            if (!pixels.hsvS[k]) continue;
+            const angle=pixels.hsvH[k]*Math.PI/180;
+            value=Math.cos(angle);
+            const sin=Math.sin(angle);
+            sinCols[x]+=sin; sinRows[y]+=sin;
+          }
+          cols[x]+=value; rows[y]+=value;
+        }
+        for(const [axis,sums,sines,n] of [['x',cols,sinCols,rh],['y',rows,sinRows,rw]]) {
+          const avg=smooth(sums,state.smooth),sin=hue?smooth(sines,state.smooth):null;
+          const data=avg.map((v,j)=>!hue?v/n:Math.hypot(v,sin[j])<1e-7?NaN:
+            ((Math.atan2(sin[j],v)*180/Math.PI+360)%360)*255/360);
+          profiles[axis].push({name:space[i].toUpperCase(),color:chartColors(space)[i],data});
+        }
+      }
+      return profiles;
+    }
+    function chartColors(space) {
+      return space==='rgb'?['#ef4444','#22c55e','#3b82f6']:['#eab308','#a855f7','#14b8a6'];
+    }
+
+
+    function channelValues(p, source) {
+      if (['r','g','b','c1','c2','c3'].includes(source)) return p[source];
+      const key = source.replace(/_([hsvl])$/,(_,letter)=>letter.toUpperCase());
+      if (p[key] instanceof Float32Array) {
+        const max=key.endsWith('H') ? 360 : 100;
+        return Uint8Array.from(p[key],v=>normTo255(v,max));
+      }
+      return p.r.map((r,i)=>Math.round((r+p.g[i]+p.b[i])/3));
+    }
+    function classifyBlob(fillRatio, circularity, aspectRatio) {
+      const elongation = Math.max(aspectRatio, 1 / aspectRatio);
+      if (fillRatio >= 0.92) return elongation <= 1.1 ? 'square' : 'rectangle';
+      // Four-edge pixel perimeter gives a disk circularity near π²/16.
+      if (elongation <= 1.12 && Math.abs(fillRatio - Math.PI / 4) < 0.08 &&
+          Math.abs(circularity - Math.PI ** 2 / 16) < 0.09) return 'circle';
+      if (Math.abs(fillRatio - 0.5) < 0.06 && circularity >= 0.28) return 'triangle';
+      return 'irregular';
+    }
+    function buildDetection(roi = extractRoi()) {
+      if (!roi) return null;
+      const { rx, ry, rw, rh, pixels } = roi;
+      let vals = channelValues(pixels,state.detectSource);
+      if (state.detectSource === 'diffMean') {
+        const baseAvg = vals.reduce((a,b)=>a+b,0)/vals.length;
+        vals = Float64Array.from(vals,v=>Math.abs(v-baseAvg));
+      }
+      const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
+      const mask = new Uint8Array(rw * rh); let onCount = 0;
+      for (let i = 0; i < vals.length; i++) {
+        const v = vals[i];
+        let pass = false;
+        if (state.detectMode === 'above') pass = v >= state.detectThreshold;
+        else if (state.detectMode === 'below') pass = v <= state.detectThreshold;
+        else pass = Math.abs(v - avg) >= state.detectThreshold;
+        if (state.detectInvert) pass = !pass;
+        if (pass) { mask[i] = 1; onCount++; }
+      }
+      const visited = new Uint32Array(rw * rh); const blobs = []; const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      const q = new Uint32Array(onCount);
+      for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+        const idx = y * rw + x; if (!mask[idx] || visited[idx]) continue;
+        const label=idx+1;
+        q[0]=idx; visited[idx] = label; let qi = 0, area = 1, perimeter=0; let minx = x, maxx = x, miny = y, maxy = y, sumx = 0, sumy = 0;
+        while (qi < area) {
+          const cur = q[qi++]; const cx = cur % rw, cy = (cur / rw) | 0; sumx += cx; sumy += cy;
+          if (cx < minx) minx = cx; if (cx > maxx) maxx = cx; if (cy < miny) miny = cy; if (cy > maxy) maxy = cy;
+          for (const [dx, dy] of dirs) {
+            const nx=cx+dx, ny=cy+dy, ni=ny*rw+nx;
+            if (nx<0 || ny<0 || nx>=rw || ny>=rh || !mask[ni]) perimeter++;
+            else if (!visited[ni]) {visited[ni]=label; q[area++]=ni;}
+          }
+        }
+        if (area >= state.detectMinArea) {
+          const bw = maxx - minx + 1, bh = maxy - miny + 1;
+          const aspectRatio = bw / Math.max(1, bh);
+          const fillRatio = area / Math.max(1, bw * bh);
+          const circularity = perimeter > 0 ? (4 * Math.PI * area) / (perimeter * perimeter) : 0;
+          blobs.push({ label, area, x: minx, y: miny, w: bw, h: bh, cx: sumx / area, cy: sumy / area, perimeter, aspectRatio, fillRatio, circularity, shape: classifyBlob(fillRatio, circularity, aspectRatio) });
+        }
+      }
+      blobs.sort((a, b) => b.area - a.area);
+      return { rw, rh, rx, ry, values: vals, avg, mask, onCount, blobs, labels:visited };
+    }
+    function renderDetection(det) {
+      if (!det) return;
+      state.lastDetection = det;
+      const { rw, rh, mask, blobs } = det;
+      const maskImg = new ImageData(rw, rh);
+      for (let i = 0; i < mask.length; i++) {
+        const v = mask[i] ? 255 : 0; const p = i * 4; maskImg.data[p] = v; maskImg.data[p + 1] = v; maskImg.data[p + 2] = v; maskImg.data[p + 3] = 255;
+      }
+      const maskCanvasRaw = imageDataToCanvas(maskImg);
+      const roiCanvas = imageDataToCanvas(cropImageData(state.imageData, det.rx, det.ry, rw, rh));
+      const octx = roiCanvas.getContext('2d');
+      octx.save(); octx.strokeStyle = 'rgba(34,197,94,0.95)'; octx.fillStyle = 'rgba(34,197,94,0.12)'; octx.lineWidth = 2;
+      blobs.forEach((b, idx) => {
+        octx.fillRect(b.x, b.y, b.w, b.h); octx.strokeRect(b.x, b.y, b.w, b.h);
+        octx.fillStyle = 'rgba(2,6,23,0.92)'; octx.fillRect(b.x, b.y, 36, 18); octx.fillStyle = '#86efac'; octx.font = '12px system-ui'; octx.fillText(String(idx + 1), b.x + 8, b.y + 13); octx.fillStyle = 'rgba(34,197,94,0.12)';
+      });
+      if (state.measurePoints.length === 2) {
+        const [p1, p2] = state.measurePoints;
+        const x1 = (p1.x - det.rx), y1 = (p1.y - det.ry), x2 = (p2.x - det.rx), y2 = (p2.y - det.ry);
+        octx.strokeStyle = 'rgba(56,189,248,0.98)'; octx.lineWidth = 2; octx.beginPath(); octx.moveTo(x1, y1); octx.lineTo(x2, y2); octx.stroke();
+        octx.fillStyle = 'rgba(56,189,248,0.98)'; octx.beginPath(); octx.arc(x1, y1, 4, 0, Math.PI * 2); octx.fill(); octx.beginPath(); octx.arc(x2, y2, 4, 0, Math.PI * 2); octx.fill();
+      }
+      octx.strokeStyle = 'rgba(251,113,133,0.95)'; octx.lineWidth = 2; octx.strokeRect(0, 0, rw, rh); octx.restore();
+      state.lastDetectionAssets = { roiCanvas: imageDataToCanvas(cropImageData(state.imageData, det.rx, det.ry, rw, rh)), maskCanvas: maskCanvasRaw, overlayCanvas: roiCanvas };
+      refs.detectSummary.textContent = `ROI ${rw}×${rh} · ${state.detectSource} · ${state.detectMode}${state.detectInvert ? ' · invert' : ''}`;
+      refs.detectMaskMeta.textContent = `Threshold ${state.detectThreshold} · MinArea ${state.detectMinArea} · ${state.detectZoom}x`;
+      refs.detectBlobMeta.textContent = `${blobs.length} blobs · ROI ${state.detectZoom}x · pan ${state.detectPanX.toFixed(2)}, ${state.detectPanY.toFixed(2)}`;
+      refs.detValThreshold.textContent = String(state.detectThreshold);
+      refs.detValPixels.textContent = String(det.onCount);
+      refs.detValCount.textContent = String(blobs.length);
+      refs.detValLargest.textContent = String(blobs[0]?.area || 0);
+      refs.detValZoom.textContent = `${state.detectZoom}x`;
+      const dist = getMeasureDistance();
+      refs.detValMeasure.textContent = dist > 0 ? dist.toFixed(1) : '-';
+      refs.blobRows.innerHTML = blobs.slice(0, 80).map((b, i) => `<tr><td><button aria-label="Blob ${i+1}만 보기">#${i + 1}</button></td><td>${b.area}</td><td>${b.w}</td><td>${b.h}</td><td>${b.aspectRatio.toFixed(2)}</td><td>${(b.fillRatio * 100).toFixed(1)}%</td><td>${b.circularity.toFixed(2)}</td><td>${b.shape}</td><td>${b.cx.toFixed(1)}</td><td>${b.cy.toFixed(1)}</td></tr>`).join('');
+      selectBlob(-1);
+    }
+    const allBlobs=document.getElementById('allBlobs');
+    function selectBlob(index) {
+      const det=state.lastDetection;
+      if (!det) return;
+      const b=det.blobs[index];
+      det.focused=null;
+      if (b) {
+        // Use the connected component label, not the bounding box: holes and
+        // neighboring components may be inside the same rectangle.
+        const mask=new ImageData(b.w,b.h);
+        const image=state.lastDetectionAssets.roiCanvas.getContext('2d').getImageData(b.x,b.y,b.w,b.h);
+        for (let y=0;y<b.h;y++) for(let x=0;x<b.w;x++) {
+          const i=(y*b.w+x)*4;
+          const match=det.labels[(b.y+y)*det.rw+b.x+x]===b.label;
+          mask.data[i]=mask.data[i+1]=mask.data[i+2]=match?255:0;
+          mask.data[i+3]=255;
+          if (!match) image.data[i+3]=0;
+        }
+        det.focused={index,maskCanvas:imageDataToCanvas(mask),overlayCanvas:imageDataToCanvas(image)};
+      }
+      allBlobs.disabled=!b;
+      document.getElementById('blobSelection').textContent=b
+        ? `#${index+1} · ${b.w} × ${b.h} px · ${b.area} px² · 마스크·오버레이 저장은 선택 영역만`
+        : '행을 선택하면 해당 Blob만 확대됩니다.';
+      for (const row of refs.blobRows.rows) {
+        const active=row.sectionRowIndex===index;
+        row.classList.toggle('selected',active);
+        row.querySelector('button').setAttribute('aria-pressed',active);
+      }
+      state.detectPanX=state.detectPanY=0;
+      drawDetectionView();
+    }
+    refs.blobRows.onclick=e=>{
+      const row=e.target.closest('tr');
+      if (row) selectBlob(state.lastDetection.focused?.index===row.sectionRowIndex?-1:row.sectionRowIndex);
+    };
+    allBlobs.onclick=()=>selectBlob(-1);
+    function drawDetectionView() {
+      const det=state.lastDetection;
+      if (!det) return;
+      const assets=det.focused ?? state.lastDetectionAssets;
+      const pan={x:state.detectPanX,y:state.detectPanY};
+      renderCanvasElement(refs.detectMaskCanvas,assets.maskCanvas,state.detectZoom,pan);
+      renderCanvasElement(refs.detectOverlayCanvas,assets.overlayCanvas,state.detectZoom,pan);
+      refs.detValZoom.textContent=`${state.detectZoom}x`;
+      refs.detectBlobMeta.textContent=`${det.focused ? `Blob #${det.focused.index+1}` : `전체 ${det.blobs.length}개`} · ${state.detectZoom}x`;
+    }
+    function renderCanvasElement(target, sourceCanvas, zoom = 1, pan = { x: 0, y: 0 }) {
+      const {width:dw,height:dh}=getCanvasSize(target);
+      const ctx=target.getContext('2d');
+      ctx.clearRect(0,0,dw,dh);
+      {
+        ctx.imageSmoothingEnabled = false;
+        const fit = Math.min(dw / sourceCanvas.width, dh / sourceCanvas.height);
+        const scale = Math.max(0.01, fit * zoom);
+        const zw = Math.max(1, sourceCanvas.width * scale);
+        const zh = Math.max(1, sourceCanvas.height * scale);
+        const extraX = Math.max(0, zw - dw);
+        const extraY = Math.max(0, zh - dh);
+        const px = clamp(Number(pan?.x || 0), -1, 1);
+        const py = clamp(Number(pan?.y || 0), -1, 1);
+        const zx = (dw - zw) / 2 - (extraX / 2) * px;
+        const zy = (dh - zh) / 2 - (extraY / 2) * py;
+        ctx.drawImage(sourceCanvas, zx, zy, zw, zh);
+      }
+    }
+    function imageDataToCanvas(imgData) {
+      const c = document.createElement('canvas');
+      c.width = imgData.width; c.height = imgData.height;
+      c.getContext('2d').putImageData(imgData, 0, 0);
+      return c;
+    }
+    function updateAnalysis() {
+      const roi = extractRoi(); if (!roi) return; const { pixels, rw, rh } = roi; const count = pixels.length || 1;
+      updateStoredChannels(roi);
+      refs.roiSize.textContent = `${rw} × ${rh}`;
+      if (!document.activeElement.closest('#roiFields')) {
+        [roi.rx, roi.ry, rw, rh].forEach((v,i) => roiFields[i].value = v);
+      }
+      document.getElementById('thresholdValue').textContent = state.detectThreshold;
+      refs.measureDist.textContent = getMeasureDistance() > 0 ? `${getMeasureDistance().toFixed(1)} px` : '-';
+
+      const sum = values => values.reduce((a,b)=>a+b,0);
+      const rgb = {r:sum(pixels.r),g:sum(pixels.g),b:sum(pixels.b)};
+      const avgRgb = { r: Math.round(rgb.r / count), g: Math.round(rgb.g / count), b: Math.round(rgb.b / count) };
+
+      const median = arr => {
+        const s = arr.slice().sort();
+        const m = Math.floor(s.length / 2);
+        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+      };
+      const stddev = arr => {
+        const mean = arr.reduce((a, b) => a + b, 0) / (arr.length || 1);
+        const variance = arr.reduce((a, b) => a + ((b - mean) ** 2), 0) / (arr.length || 1);
+        return Math.sqrt(variance);
+      };
+      const fmt3 = (labels, vals, digits = 1, suffixes = ['', '', '']) =>
+        `${labels[0]} ${typeof vals[0] === 'number' ? vals[0].toFixed ? vals[0].toFixed(digits) : vals[0] : vals[0]}${suffixes[0]} · ${labels[1]} ${typeof vals[1] === 'number' ? vals[1].toFixed ? vals[1].toFixed(digits) : vals[1] : vals[1]}${suffixes[1]} · ${labels[2]} ${typeof vals[2] === 'number' ? vals[2].toFixed ? vals[2].toFixed(digits) : vals[2] : vals[2]}${suffixes[2]}`;
+
+      const {r:rgbR,g:rgbG,b:rgbB} = pixels;
+      refs.rgbAvg.textContent = `R ${avgRgb.r} · G ${avgRgb.g} · B ${avgRgb.b}`;
+      refs.rgbMedian.textContent = fmt3(['R', 'G', 'B'], [median(rgbR), median(rgbG), median(rgbB)], 1);
+      refs.rgbStd.textContent = fmt3(['R', 'G', 'B'], [stddev(rgbR), stddev(rgbG), stddev(rgbB)], 1);
+
+      const space = state.viewMode === 'gray' ? state.channelMode : state.convertMode.split('_to_')[1];
+      const mean = values => values.reduce((a,b) => a+b,0) / count;
+      if (space === 'rgb') {
+        const channels = [pixels.c1,pixels.c2,pixels.c3];
+        refs.spaceAvg.textContent = fmt3(['R','G','B'],channels.map(mean),0);
+        refs.spaceMedian.textContent = fmt3(['R','G','B'],channels.map(median));
+        refs.spaceStd.textContent = fmt3(['R','G','B'],channels.map(stddev));
+      } else {
+        const hsl = space === 'hsl';
+        const sat = hsl ? pixels.hslS : pixels.hsvS;
+        const level = hsl ? pixels.hslL : pixels.hsvV;
+        const hue = hueStats(pixels, median);
+        const format = (angle,fn) => `H ${angle === null ? '—' : angle.toFixed(1)+'°'} · S ${fn(sat).toFixed(1)}% · ${hsl?'L':'V'} ${fn(level).toFixed(1)}%`;
+        refs.spaceAvg.textContent = format(hue.mean, mean);
+        refs.spaceMedian.textContent = format(hue.middle, median);
+        refs.spaceStd.textContent = format(hue.std, stddev);
+      }
+
+      if (!document.getElementById('charts').hidden) drawRoiCharts(roi);
+      if (!document.getElementById('experiment').hidden) renderCalcPreview(roi);
+      const avgHsv = rgbToHsv(avgRgb.r, avgRgb.g, avgRgb.b);
+      const avgGray = Math.round((avgRgb.r + avgRgb.g + avgRgb.b) / 3);
+      const gvColor = gvPseudoColor(avgGray);
+      const srcAvg = Math.round(sum(channelValues(pixels,state.remapSource))/count);
+      const remapColor = remapValueToRgb(srcAvg);
+      refs.swRgb.style.background = `rgb(${avgRgb.r},${avgRgb.g},${avgRgb.b})`;
+      refs.swHsv.style.background = refs.swRgb.style.background;
+      refs.swGvHsl.style.background = `rgb(${gvColor.r},${gvColor.g},${gvColor.b})`;
+      refs.swRemap.style.background = `rgb(${remapColor.r},${remapColor.g},${remapColor.b})`;
+      refs.txtRgb.textContent = `R ${avgRgb.r} · G ${avgRgb.g} · B ${avgRgb.b}`;
+      refs.txtHsv.textContent = `H ${avgHsv.s ? avgHsv.h.toFixed(1)+'°' : '—'} · S ${avgHsv.s.toFixed(1)}% · V ${avgHsv.v.toFixed(1)}%`;
+      refs.txtGvHsl.textContent = `GV ${avgGray} → H ${(avgGray / 255 * 360).toFixed(1)}° · S 100 · L 50`;
+      refs.txtRemap.textContent = `${state.remapSource.toUpperCase()} ${srcAvg} → rgb(${remapColor.r}, ${remapColor.g}, ${remapColor.b})`;
+      renderDetection(buildDetection(roi));
+    }
+
+    function drawRoiCharts(roi) {
+      const {pixels,rw,rh,step}=roi;
+      const {r:rgbR,g:rgbG,b:rgbB}=pixels;
+      const space=state.viewMode==='gray' ? state.channelMode : state.convertMode.split('_to_')[1];
+      document.getElementById('chartRoi').textContent = `${rw} × ${rh} px · ${step>1?'표본 미리보기':state.dragging?'선택 중':'전체 화소 분석'}`;
+      refs.charts.profileX.region=refs.charts.profileY.region={rx:roi.rx,ry:roi.ry,rw,rh,label:document.getElementById('chartRoi').textContent};
+      refs.histInfo.textContent = `Bins ${state.bins}`;
+      refs.profileXInfo.textContent = `가로 ${rw} px`;
+      refs.profileYInfo.textContent = `세로 ${rh} px`;
+
+      drawHistogram(refs.charts.histRgb, [
+        { name: 'R', color: '#ef4444', data: histogram(rgbR, 256, state.bins) },
+        { name: 'G', color: '#22c55e', data: histogram(rgbG, 256, state.bins) },
+        { name: 'B', color: '#3b82f6', data: histogram(rgbB, 256, state.bins) },
+      ]);
+
+      const series = [
+        { name: refs.title1.textContent[0], color: '#eab308', data: histogram(pixels.c1,256,state.bins,space==='rgb'?null:pixels.hsvS) },
+        { name: refs.title2.textContent[0], color: '#a855f7', data: histogram(pixels.c2, 256, state.bins) },
+        { name: refs.title3.textContent[0], color: '#14b8a6', data: histogram(pixels.c3, 256, state.bins) },
+      ];
+      const shown=series.filter((s,i)=>{
+        s.name=space[i].toUpperCase();
+        s.color=chartColors(space)[i];
+        return visibleChannels[i];
+      });
+      const names=shown.map(s=>s.name).join(' / ');
+      refs.spaceHistLegend.textContent=names;
+      drawHistogram(refs.charts.histSpace,shown);
+      const profile=buildProfiles(roi,space);
+      for (const axis of ['X','Y']) {
+        const canvas=refs.charts['profile'+axis];
+        canvas.parentElement.querySelector('strong').textContent=`${axis} Profile (${names})`;
+        drawLine(canvas,profile[axis.toLowerCase()]);
+      }
+
+    }
+
+
+    function buildDefaultSample(src = 'sample.webp') {
+      const id = beginLoad();
+      const img = new Image();
+      img.onload = () => id === loadId && initializeImage(img, src);
+      img.onerror = () => {
+        if (id !== loadId) return;
+            const c=document.createElement('canvas'); c.width=800; c.height=800; const ctx=c.getContext('2d');
+    const grad=ctx.createLinearGradient(0,0,800,800); grad.addColorStop(0,'#0ea5e9'); grad.addColorStop(0.35,'#8b5cf6'); grad.addColorStop(0.7,'#22c55e'); grad.addColorStop(1,'#f59e0b');
+    ctx.fillStyle=grad; ctx.fillRect(0,0,800,800);
+    for(let i=0;i<14;i++){ ctx.fillStyle=`hsla(${(i*31)%360},92%,62%,0.42)`; ctx.beginPath(); ctx.arc(110+i*46,120+(i%4)*150,50+(i%5)*12,0,Math.PI*2); ctx.fill(); }
+    ctx.lineWidth=12; for(let i=0;i<8;i++){ ctx.strokeStyle=`hsla(${(i*42)%360},96%,70%,0.65)`; ctx.beginPath(); ctx.moveTo(0,i*100+40); ctx.bezierCurveTo(180,i*80,520,i*110,800,i*90+20); ctx.stroke(); }
+    const fallback=new Image(); fallback.onload=()=>id === loadId && initializeImage(fallback); fallback.src=c.toDataURL('image/png');
+      };
+      img.src = src;
+    }
+    document.getElementById('samples').addEventListener('click', e => {
+      if (e.target.dataset.src) buildDefaultSample(e.target.dataset.src);
+    });
+
+    refs.dropZone.addEventListener('click', () => refs.fileInput.click());
+    const roiFields = [...document.querySelectorAll('#roiFields input')];
+    function showView(section) {
+      const original = refs.view.original.canvas.closest('.viewer-card');
+      const graph = section === 'charts';
+      document.getElementById(graph ? 'chartMount' : section==='experiment'?'filterMount':'viewer').prepend(original);
+      if (section!=='viewer' && state.measureMode) { state.measureMode=false; applyControlsFromState(); }
+      document.querySelectorAll('[data-view]').forEach(view => view.hidden = view.id !== section);
+      document.querySelectorAll('#jump button').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.section === section));
+      document.getElementById('displayOptions').open = section === 'viewer' || section === 'charts';
+      document.getElementById('btnMeasure').hidden = section !== 'viewer';
+      window.scrollTo(0, 0);
+      renderAll();
+    }
+    document.getElementById('jump').onclick = e => {
+      const view = e.target.dataset.section;
+      if (!view) return;
+      const tab = {detection:'detect',experiment:'kernel',viewer:'common',charts:'common'}[view];
+      selectControls(tab);
+      showView(view);
+      const side = document.querySelector('.sidebar');
+      side.scrollTop = view === 'viewer' ? 0 : document.querySelector('.tab-nav').offsetTop - 16;
+    };
+    document.getElementById('singleView').onclick = e => {
+      const single = document.getElementById('viewer').classList.toggle('single');
+      e.target.setAttribute('aria-pressed',single);
+      e.target.textContent = single ? '채널 함께 보기' : '크게 보기';
+      renderAll();
+    };
+    document.getElementById('applyRoi').onclick = () => {
+      if (!state.ready) return;
+      const [x,y,w,h] = roiFields.map(el => el.valueAsNumber);
+      const {width,height} = state.imageData;
+      if (roiFields.some(el => !Number.isInteger(el.valueAsNumber) || !el.validity.valid) ||
+          x+w > width || y+h > height) return alert(`ROI를 ${width} × ${height} 이미지 범위 안에서 정수로 입력하세요.`);
+      state.roi = {x:x/width, y:y/height, w:w/width, h:h/height};
+      if (state.kernelApplyRange === 'roi') applyKernelPipeline();
+      renderAll();
+    };
+    document.getElementById('roiFields').onkeydown = e => {
+      if (e.key === 'Enter') document.getElementById('applyRoi').click();
+    };
+    document.getElementById('autoThreshold').onclick = () => {
+      const det = state.lastDetection;
+      if (!det) return;
+      const bins = new Uint32Array(256);
+      let total = 0;
+      for (const value of det.values) {
+        const v = state.detectMode === 'deviation' ? Math.abs(value-det.avg) : value;
+        const bin = clamp(state.detectMode === 'below' ? Math.ceil(v) : Math.floor(v),0,255);
+        bins[bin]++;
+        total += bin;
+      }
+      let n=0, sum=0, best=0, split=-1;
+      for (let i=0; i<255; i++) {
+        n += bins[i];
+        sum += i*bins[i];
+        const rest = det.values.length-n;
+        if (!n || !rest) continue;
+        const score = n*rest*(sum/n - (total-sum)/rest)**2;
+        if (score > best) { best=score; split=i; }
+      }
+      if (split < 0) return alert('값이 균일합니다. 다른 ROI나 검출 입력을 선택하세요.');
+      refs.detectThreshold.value = state.detectMode === 'below' ? split : split+1;
+      refs.detectThreshold.dispatchEvent(new Event('input'));
+    };
+    document.addEventListener('paste-image', e => loadImageFromFile(e.detail));
+    document.getElementById('pasteCapture').onclick = async () => {
+      try {
+        for (const item of await navigator.clipboard.read()) {
+          const type = item.types.find(t=>t.startsWith('image/'));
+          if (type) {
+            const blob=await item.getType(type);
+            return loadImageFromFile(new File([blob],'화면 캡처',{type}));
+          }
+        }
+        alert('클립보드에 이미지가 없습니다. Win + Shift + S로 캡처한 후 붙여넣으세요.');
+      } catch {
+        alert('클립보드 읽기 권한을 확인하거나 Ctrl+V로 붙여넣으세요.');
+      }
+    };
+    window.addEventListener('paste', e => {
+      const file = [...e.clipboardData.files].find(f => f.type.startsWith('image/')) ??
+        [...e.clipboardData.items].find(item=>item.type.startsWith('image/'))?.getAsFile();
+      if (file) { e.preventDefault(); loadImageFromFile(file); }
+    });
+    refs.fileInput.addEventListener('change', e => { loadImageFromFile(e.target.files[0]); e.target.value = ''; });
+    ['dragenter', 'dragover'].forEach(evt => refs.dropZone.addEventListener(evt, e => { e.preventDefault(); refs.dropZone.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach(evt => refs.dropZone.addEventListener(evt, e => { e.preventDefault(); refs.dropZone.classList.remove('dragover'); }));
+    refs.dropZone.addEventListener('drop', e => loadImageFromFile(e.dataTransfer.files[0]));
+
+    refs.panelMode.addEventListener('change', e => { state.panelMode = e.target.value; applyPanelMode(); redrawAllOverlays(); });
+    refs.viewMode.addEventListener('change', e => { state.viewMode = e.target.value; renderAll(); });
+    refs.channelMode.addEventListener('change', e => { state.channelMode = e.target.value; if (state.viewMode === 'gray') renderAll(); });
+    refs.convertMode.addEventListener('change', e => { state.convertMode = e.target.value; if (state.viewMode === 'convert') renderAll(); });
+    refs.remapSource.addEventListener('change', e => { state.remapSource = e.target.value; if (state.ready) { updateModeUI(); renderRemapPreview(); updateAnalysis(); } });
+    refs.remapTarget.addEventListener('change', e => { state.remapTarget = e.target.value; state.remapSlot = 'slot1'; if (state.ready) { updateModeUI(); renderRemapPreview(); updateAnalysis(); } });
+    refs.remapSlot.addEventListener('change', e => { state.remapSlot = e.target.value; if (state.ready) { updateModeUI(); renderRemapPreview(); updateAnalysis(); } });
+    refs.remapFixedA.addEventListener('input', e => { state.remapFixedA = Number(e.target.value); if (state.ready) { renderRemapPreview(); updateAnalysis(); } });
+    refs.remapFixedB.addEventListener('input', e => { state.remapFixedB = Number(e.target.value); if (state.ready) { renderRemapPreview(); updateAnalysis(); } });
+
+    refs.detectSource.addEventListener('change', e => { state.detectSource = e.target.value; if (state.ready) updateAnalysis(); });
+    refs.detectMode.addEventListener('change', e => { state.detectMode = e.target.value; if (state.ready) updateAnalysis(); });
+    refs.detectInvert.addEventListener('change', e => { state.detectInvert = e.target.checked; if (state.ready) updateAnalysis(); });
+    refs.detectThreshold.addEventListener('input', e => { state.detectThreshold = Number(e.target.value); if (state.ready) updateAnalysis(); });
+    refs.detectMinArea.addEventListener('input', e => { state.detectMinArea = Math.max(1, Number(e.target.value) || 1); if (state.ready) updateAnalysis(); });
+    refs.detectZoom.addEventListener('input', e => { state.detectZoom = Math.max(1, Number(e.target.value) || 1); state.detectPanX = 0; state.detectPanY = 0; drawDetectionView(); });
+
+    refs.histBins.addEventListener('input', e => { state.bins = Number(e.target.value); if (state.ready) updateAnalysis(); });
+    refs.btnMeasure.addEventListener('click', () => { state.measureMode = !state.measureMode; if (!state.measureMode) state.measurePoints = []; applyControlsFromState(); if (state.ready) renderAll(); });
+    refs.btnExportRoi.addEventListener('click', () => downloadCanvas(state.lastDetectionAssets?.roiCanvas, 'roi.png'));
+    for (const [button,key] of [[refs.btnExportMask,'mask'],[refs.btnExportOverlay,'overlay']]) {
+      button.onclick=()=>{
+        const selected=state.lastDetection?.focused;
+        downloadCanvas((selected ?? state.lastDetectionAssets)?.[key+'Canvas'],`${key}${selected?`-blob-${selected.index+1}`:''}.png`);
+      };
+    }
+    refs.btnExportCsv.addEventListener('click', exportBlobCsv);
+    refs.profileSmooth.addEventListener('input', e => { state.smooth = Number(e.target.value); if (state.ready) updateAnalysis(); });
+    refs.remapSource.value = state.remapSource; refs.remapTarget.value = state.remapTarget; refs.remapSlot.value = state.remapSlot; refs.remapFixedA.value = state.remapFixedA; refs.remapFixedB.value = state.remapFixedB; updateRemapLabels();
+    refs.calcSourceA.value = state.calcSourceA; refs.calcSourceB.value = state.calcSourceB; refs.calcOp.value = state.calcOp;
+    refs.calcSourceA.addEventListener('change', e => { state.calcSourceA = e.target.value; if (state.ready) renderCalcPreview(); });
+    refs.calcSourceB.addEventListener('change', e => { state.calcSourceB = e.target.value; if (state.ready) renderCalcPreview(); });
+    refs.calcOp.addEventListener('change', e => { state.calcOp = e.target.value; if (state.ready) renderCalcPreview(); });
+    refs.btnRunCalc.addEventListener('click', () => { if (state.ready) renderCalcPreview(); });
+    refs.detectSource.value = state.detectSource; refs.detectMode.value = state.detectMode; refs.detectInvert.checked = state.detectInvert; refs.detectThreshold.value = state.detectThreshold; refs.detectMinArea.value = state.detectMinArea; refs.detectZoom.value = state.detectZoom; refs.detValZoom.textContent = `${state.detectZoom}x`; refs.kernelOffset.value = state.kernelOffset; refs.mkEnabled.checked = state.mkEnabled; refs.mkStage1.value = state.mkStage1; refs.mkStage2.value = state.mkStage2; refs.mkStage3.value = state.mkStage3;
+    refs.btnResetRoi.addEventListener('click', () => { if (state.ready) { state.roi = { x: 0.25, y: 0.25, w: 0.5, h: 0.5 }; if (state.kernelPreset !== 'none' && state.kernelApplyRange === 'roi') { applyKernelPipeline(); renderAll(); } else { redrawAllOverlays(); updateAnalysis(); } } });
+    refs.btnFit.addEventListener('click', () => {
+      if (!state.ready) return;
+      state.roi = { x: 0, y: 0, w: 1, h: 1 };
+      state.detectZoom = 1;
+      refs.detectZoom.value = '1';
+      if (state.kernelApplyRange === 'roi') applyKernelPipeline();
+      renderAll();
+    });
+    function saveChannelSlot(slot) {
+      if (!state.ready) return;
+      const roi = extractRoi();
+      if (!roi) return;
+      const key = `saved${slot}`;
+      state.savedChannels[key] = roi.pixels.c1;
+      saveConfig(String(slot));
+      if (refs.calcHelp) refs.calcHelp.textContent = `${key}에 현재 표시 채널 1이 저장되었습니다. (${roi.rw}×${roi.rh})`;
+      renderCalcPreview();
+    }
+    refs.btnSave1.addEventListener('click', () => saveChannelSlot(1));
+    refs.btnSave2.addEventListener('click', () => saveChannelSlot(2));
+    refs.btnSave3.addEventListener('click', () => saveChannelSlot(3));
+    refs.btnLoad1.addEventListener('click', () => loadConfig('1'));
+    refs.btnLoad2.addEventListener('click', () => loadConfig('2'));
+    refs.btnLoad3.addEventListener('click', () => loadConfig('3'));
+
+    function overlayToImagePixel(overlay, clientX, clientY) {
+      const n = pointerToImageNorm(overlay, clientX, clientY);
+      return { x: clamp(Math.round(n.x * state.img.naturalWidth), 0, state.img.naturalWidth - 1), y: clamp(Math.round(n.y * state.img.naturalHeight), 0, state.img.naturalHeight - 1) };
+    }
+    function bindDetectPan(canvas) {
+      let active = false; let sx = 0, sy = 0, baseX = 0, baseY = 0;
+      canvas.addEventListener('pointerdown', e => {
+        if (!state.ready || state.detectZoom <= 1) return;
+        active = true; sx = e.clientX; sy = e.clientY; baseX = state.detectPanX; baseY = state.detectPanY; canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!active || !state.lastDetection) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        const rw = state.lastDetection.rw || 1, rh = state.lastDetection.rh || 1;
+        state.detectPanX = clamp(baseX - dx / Math.max(1, rw), -1, 1);
+        state.detectPanY = clamp(baseY - dy / Math.max(1, rh), -1, 1);
+        drawDetectionView();
+      });
+      const stop = () => { active = false; };
+      canvas.addEventListener('pointerup', stop); canvas.addEventListener('pointercancel', stop); canvas.addEventListener('pointerleave', stop);
+    }
+    function downloadCanvas(canvas, filename) {
+      if (!canvas) return;
+      const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = filename; a.click();
+    }
+    function downloadText(textValue, filename, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([textValue], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+    function exportBlobCsv() {
+      const det = state.lastDetection; if (!det) return;
+      const header = ['blob', 'area', 'width', 'height', 'aspect_ratio', 'fill_ratio', 'circularity', 'shape', 'cx', 'cy'];
+      const rows = det.blobs.map((b, i) => [i + 1, b.area, b.w, b.h, b.aspectRatio.toFixed(4), b.fillRatio.toFixed(4), b.circularity.toFixed(4), b.shape, b.cx.toFixed(2), b.cy.toFixed(2)]);
+      const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+      downloadText(csv, 'blob_result.csv', 'text/csv;charset=utf-8');
+    }
+    window.addEventListener('resize', () => {
+      if (!state.ready) return;
+      if (!document.getElementById('detection').hidden && state.lastDetection) drawDetectionView();
+      else renderAll();
+    });
+
+    function syncKernelGrid() {
+      refs.kernelGrid.innerHTML = state.kernelMatrix.map((v, i) => `<input type="number" step="0.01" data-kernel-index="${i}" value="${v}">`).join('');
+      refs.kernelGrid.querySelectorAll('input').forEach(inp => inp.addEventListener('input', e => {
+        state.kernelMatrix[Number(e.target.dataset.kernelIndex)] = Number(e.target.value) || 0;
+        state.kernelPreset = 'custom';
+      }));
+    }
+    function selectControls(tab) {
+      refs.tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      refs.tabPanels.forEach(p => p.classList.toggle('active', p.dataset.tabPanel === tab));
+    }
+    refs.tabBtns.forEach(btn => btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      selectControls(tab);
+      if (tab !== 'common') showView(tab === 'detect' ? 'detection' : 'experiment');
+    }));
+    refs.kernelPreset.addEventListener('change', e => {
+      state.kernelPreset = e.target.value;
+      state.kernelMatrix = kernelPresetMatrix(state.kernelPreset);
+      syncKernelGrid();
+      if (state.ready) { applyKernelPipeline(); renderAll(); }
+    });
+    refs.kernelApplyRange.addEventListener('change', e => { document.getElementById('filterRange').value=state.kernelApplyRange=e.target.value; if (state.ready && state.kernelPreset !== 'none') { applyKernelPipeline(); renderAll(); } });
+    refs.kernelNormalize.addEventListener('change', e => { state.kernelNormalize = e.target.checked; if (state.ready && state.kernelPreset !== 'none') { applyKernelPipeline(); renderAll(); } });
+    refs.kernelOffset.addEventListener('input', e => { state.kernelOffset = e.target.value; if (state.ready && state.kernelPreset !== 'none') { applyKernelPipeline(); renderAll(); } });
+    refs.btnApplyKernel.addEventListener('click', () => { if (state.ready) { applyKernelPipeline(); renderAll(); } });
+    bindDetectPan(refs.detectMaskCanvas);
+    bindDetectPan(refs.detectOverlayCanvas);
+    refs.view.original.overlay.addEventListener('click', e => {
+      if (!state.ready || !state.measureMode) return;
+      const pt = overlayToImagePixel(refs.view.original.overlay, e.clientX, e.clientY);
+      if (state.measurePoints.length >= 2) state.measurePoints = [];
+      state.measurePoints.push(pt);
+      applyControlsFromState();
+      renderAll();
+    });
+    refs.mkEnabled.addEventListener('change', e => { state.mkEnabled = e.target.checked; if (state.ready) renderKernelPreview(); });
+    refs.mkStage1.addEventListener('change', e => { state.mkStage1 = e.target.value; if (state.ready) renderKernelPreview(); });
+    refs.mkStage2.addEventListener('change', e => { state.mkStage2 = e.target.value; if (state.ready) renderKernelPreview(); });
+    refs.mkStage3.addEventListener('change', e => { state.mkStage3 = e.target.value; if (state.ready) renderKernelPreview(); });
+    syncKernelGrid();
+    applyControlsFromState();
+    updateSlotButtons();
+
+    buildDefaultSample();
+  </script>
+</body>
+
+</html>
