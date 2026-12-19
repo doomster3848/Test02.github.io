@@ -1,0 +1,3390 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:">
+  <title>S.PKG MI - NEXUS Desk</title>
+  <style>
+                .container {
+                display: flex;
+                height: 95vh;
+                max-width: 1350px;      /* 계산기 전체 1120px 안으로 */
+                margin: 0px auto 40px; /* 위/아래 여백 + 가운데 정렬 */
+                box-sizing: border-box;
+                /* ;     살짝 어두운 박스 느낌 (원하면 조정) */
+                border-radius: 12px;
+                ;
+                font-size: 0.9rem;      /* 글자 전체 90% 정도로 */
+                ;
+            }
+            
+            .sidebar {
+                width: 320px;
+                /* ;  <-- 이건 지워도 됨 */
+                ;
+                color: inherit;
+                padding: 16px 12px;
+                box-sizing: border-box;
+                backdrop-filter: blur(0px);
+                overflow-y: auto;  /* 항목이 너무 많을 때 안에서만 스크롤 */
+                border-radius: 12px;     
+            }
+            
+            .sidebar::-webkit-scrollbar {
+                display: none;
+            }
+
+            .sidebar h2 {
+                font-size: 16px;
+                margin: 0 0 8px 0;
+            }
+            .sidebar .menu-group-title {
+                margin-top: 12px;
+                margin-bottom: 4px;
+                font-size: 13px;
+                color: inherit;
+                border-top: 1px solid #374151;
+                padding-top: 8px;
+            }
+            .sidebar label {
+                display: flex;
+                align-items: center;
+                font-size: 13px;
+                margin: 4px 0;
+                cursor: pointer;
+            }
+            .sidebar label.menu-item {
+                justify-content: space-between;
+            }
+            .sidebar input[type="checkbox"] {
+                margin-right: 6px;
+                accent-color: var(--mi-teal);
+            }
+            .item-left {
+                display: flex;
+                align-items: center;
+            }
+            .menu-qty {
+                /*
+                width: 48px;
+                padding: 2px 4px;
+                font-size: 12px;
+                  
+                */
+                width: 60px;
+                padding: 3px 4px;
+                border-radius: 8px;
+                border: 1px solid rgba(55,65,81,0.9);
+                ;
+                color: inherit;
+                
+                text-align: left;
+                font-size: 11px;
+                
+                font-variant-numeric: tabular-nums;
+            }
+            
+            /* 오른쪽 영역 전체 */
+            .content {
+                flex: 1;
+                ;
+                overflow-y: auto;
+                display: flex;
+                justify-content: center;
+            }
+            
+            /* 내부 콘텐츠(제목 + 설명 + 카드들) */
+            .content-inner {
+                width: 100%;
+                box-sizing: border-box;
+                overflow-y: auto;
+            }
+            
+            .content-inner::-webkit-scrollbar {
+                display: none;
+            }
+
+            
+            /* 제목/설명 */
+            .content-inner h1 {
+                margin: 0 0 4px;
+                font-size: 20px;
+                font-weight: 600;
+                text-align: left;
+                color: inherit;
+            }
+            
+            .hint {
+                font-size: 13px;
+                color: inherit;
+                text-align: left;
+                margin: 5px 20px 16px;     /* 위쪽에 붙는 한 줄 느낌 */
+                padding: 10px 16px;
+                border-radius: 20px;
+                ;
+                border: 1px solid rgba(148,163,184,0.6);
+                line-height: 1.4;
+            }
+            
+            /* 카드 정렬 */
+            .panel-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+                gap: 20px;
+                justify-content: center;
+                align-items: start;
+                width: 100%;
+                max-width: 1350px;
+                margin: 0 auto 40px auto;
+            }
+            
+            /* ===== 우측 패널: 다크 카드 스타일 ===== */
+            .formula-panel {
+                display: none;
+                width: 100%;
+                max-width: 480px;
+                margin-left: 16px;
+                
+                padding: 14px 14px 12px;
+                border-radius: 16px;
+                ;
+                border: 1px solid rgba(148,163,184,0.55);
+                ;
+                
+                box-sizing: border-box;
+                color: inherit;
+                font-size: 11px;
+            }
+            
+            .formula-panel h2 {
+                margin: 0 0 4px;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            
+            .formula-panel .formula-desc {
+                font-size: 12px;
+                color: inherit;
+                margin-bottom: 8px;
+            }
+            
+            /* 케이스 구분선 */
+            .cases .case {
+                padding-top: 6px;
+                margin-top: 6px;
+                border-top: 1px dashed rgba(31,41,55,0.9);
+            }
+            .cases .case:first-child {
+                border-top: none;
+                margin-top: 0;
+                padding-top: 0;
+            }
+            
+            /* 테이블 기반 입력 영역 */
+            .input-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 8px;
+                font-size: 12px;
+            }
+            
+            .input-table th,
+            .input-table td {
+                padding: 4px 6px;
+                border-bottom: 1px solid rgba(31,41,55,0.9);
+            }
+            
+            .input-table th {
+                width: 45%;
+                ;
+                color: inherit;
+                font-weight: 500;
+            }
+            
+            .input-table td {
+                ;
+            }
+            
+            /* 패널 내부의 숫자 입력 필드 */
+            .input-table input[type="number"],
+            .input-table input[type="text"] {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 4px 6px;
+                border-radius: 8px;
+                border: 1px solid rgba(55,65,81,0.9);
+                ;
+                color: inherit;
+                font-size: 12px;
+                font-variant-numeric: tabular-nums;
+            }
+            
+            /* 계산 버튼 – financeSummary 스타일 느낌 */
+            .calc-btn {
+                margin-top: 6px;
+                padding: 6px 0;
+                width: 100%;
+                border-radius: 999px;
+                border: none;
+                ;
+                color: inherit;
+                font-size: 11px;
+                font-weight: 600;
+                cursor: pointer;
+            }
+            .calc-btn:hover {
+                filter: brightness(1.05);
+            }
+            
+            /* 결과 박스 */
+            .result {
+                margin-top: 6px;
+                font-size: 12px;
+                ;
+                border-radius: 10px;
+                padding: 6px 8px;
+                border: 1px solid rgba(31,41,55,0.9);
+                line-height: 1.5;
+            }
+            
+            .result div {
+                margin: 2px 0;
+            }
+            
+            .result-label {
+                font-weight: 600;
+                color: inherit;
+            }
+            
+            .result span.value {
+                font-weight: 700;
+                color: inherit;
+                margin-left: 10px;
+            }
+            
+            .formula-panel .result .base,
+            .formula-panel .result .substitute,
+            .formula-panel .result .improve {
+                color: inherit;
+            }
+
+            
+            
+            /* ================================================
+            .formula-panel {
+                display: none;
+                padding-top: 14px;
+                padding-right: 16px;
+                padding-left: 16px;
+                padding-bottom: 14px;
+                border-radius: 8px;
+                ;
+                ;
+                box-sizing: border-box;
+                width: 100%;
+                margin-left: 16px;
+                max-width: 480px;
+            }
+            
+            .formula-panel h2 {
+                margin-top: 0;
+                font-size: 15px;
+                margin-bottom: 6px;
+                font-weight: 700;
+                color: inherit;
+            }
+            .formula-panel .formula-desc {
+                font-size: 12px;
+                color: inherit;
+                margin-bottom: 8px;
+            }
+            
+            .cases .case {
+                padding-top: 6px;
+                margin-top: 6px;
+                border-top: 1px dashed #e5e7eb;
+            }
+            .cases .case:first-child {
+                border-top: none;
+                margin-top: 0;
+                padding-top: 0;
+            }
+            
+            .input-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 8px;
+                font-size: 12px;
+            }
+            .input-table th,
+            .input-table td {
+                border: 1px solid #e5e7eb;
+                padding: 4px 6px;
+                color: inherit;
+            }
+            .input-table th {
+                ;
+                width: 45%;
+            }
+            .input-table input {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 3px 4px;
+                font-size: 12px;
+            }
+            .calc-btn {
+                margin-top: 4px;
+                padding: 6px 10px;
+                font-size: 12px;
+                border-radius: 4px;
+                border: none;
+                ;
+                color: inherit;
+                cursor: pointer;
+            }
+            .calc-btn:hover {
+                ;
+            }
+            .result {
+                margin-top: 6px;
+                font-size: 12px;
+                ;
+                border-radius: 6px;
+                padding: 6px 8px;
+                border: 1px solid #e5e7eb;
+            }
+            .result div {
+                margin: 1px 0;
+            }
+            .result-label {
+                font-weight: 600;
+                color: inherit;
+            }
+            .result span.value {
+                font-weight: 600;
+                color: inherit;
+            }
+            .formula-panel .result .base,
+            .formula-panel .result .substitute,
+            .formula-panel .result .improve {
+                color: inherit;
+            }
+            
+            ================================================ */
+            code {
+                font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+                font-size: 12px;
+                ;
+                color: inherit;
+                padding: 2px 4px;
+                border-radius: 4px;
+                
+            }
+            
+            
+            
+            /* 그래프 스타일 */
+            /* ===== 결과 미니 그래프: 다크 대시보드 스타일 ===== */
+            .result-graph {
+                margin: 6px 0 2px;
+                padding: 6px 8px;
+                border-radius: 10px;
+                ;
+                border: 1px solid rgba(31, 41, 55, 0.9);
+            }
+            
+            .result-graph-title {
+                font-size: 12px;
+                font-weight: 600;
+                color: inherit;
+                margin-bottom: 4px;
+            }
+            
+            .result-graph-bars {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+            
+            .result-graph-bar {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 12px;
+                color: inherit;
+            }
+            
+            .result-graph-bar .bar-caption {
+                width: 24px;
+                text-align: center;
+                opacity: 0.9;
+            }
+            
+            .result-graph-bar .bar-track {
+                flex: 1;
+                height: 10px;
+                ;
+                border-radius: 999px;
+                overflow: hidden;
+                border: 1px solid rgba(55, 65, 81, 0.9);
+            }
+            
+            .result-graph-bar .bar-fill {
+                inset: 0;
+                height: 100%;                
+                width: 0%;
+                transition: width 0.25s ease-out;
+            }
+            
+            /* Before / After 색상 */
+            .result-graph-bar.before .bar-fill {
+                ;
+            }
+            
+            .result-graph-bar.after .bar-fill {
+                ;
+            }
+            
+            .result-graph-bar .bar-value {
+                width: 72px;
+                text-align: right;
+                color: inherit;
+                font-variant-numeric: tabular-nums;
+            }
+
+            /* ================================================
+            .result-graph {
+                margin: 4px 0;
+                padding: 4px 6px;
+                border-radius: 4px;
+                ;
+            }
+            .result-graph-title {
+                font-size: 11px;
+                font-weight: 600;
+                color: inherit;
+                margin-bottom: 3px;
+            }
+            .result-graph-bars {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+            .result-graph-bar {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 11px;
+            }
+            .result-graph-bar .bar-caption {
+                width: 20px;
+                text-align: center;
+                color: inherit;
+            }
+            .result-graph-bar .bar-track {
+                flex: 1;
+                height: 8px;
+                ;
+                border-radius: 999px;
+                overflow: hidden;
+            }
+            .result-graph-bar .bar-fill {
+                height: 100%;
+                width: 0%;
+                transition: width 0.25s ease-out;
+            }
+            .result-graph-bar.before .bar-fill {
+                ;
+            }
+            .result-graph-bar.after .bar-fill {
+                ;
+            }
+            .result-graph-bar .bar-value {
+                width: 70px;
+                text-align: right;
+                color: inherit;
+            }
+            ================================================ */
+            
+            /* 카드들 */
+            .card {
+                ;
+                border-radius: 14px;
+                border: 1px solid rgba(15, 23, 42, 0.9);
+                ;
+                padding: 16px 18px 18px;
+                margin-bottom: 18px;
+                width: 100%;
+            }
+            
+            .card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+            
+            .card-header h2 {
+                font-size: 15px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            
+            .card-header h2::before {
+                content: "";
+                width: 6px;
+                height: 18px;
+                border-radius: 999px;
+                ;
+            }
+            
+            .card-header .pill {
+                font-size: 11px;
+                padding: 3px 8px;
+                border-radius: 999px;
+                border: 1px solid var(--mi-border);
+                color: inherit;
+                ;
+            }
+            
+            /* Summary (financeSummary) */
+            .summary-grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 10px;
+            }
+            
+            @media (max-width: 900px) {
+                .summary-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+            }
+            
+            @media (max-width: 640px) {
+                body {
+                    padding: 16px;
+                }
+                
+                .summary-grid {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+            }
+            
+            .summary-item {
+                ;
+                border-radius: 10px;
+                border: 1px solid rgba(30, 64, 175, 0.65);
+                padding: 2px 5px;
+            }
+            
+            .summary-item label {
+                display: block;
+                font-size: 12px;
+                color: inherit;
+                margin-bottom: 4px;
+            }
+            
+            .summary-item .value {
+                font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+                font-size: 13px;
+                padding: 6px 8px;
+                border-radius: 6px;
+                ;
+                border: 1px solid rgba(55, 65, 81, 0.9);
+                text-align: right;
+                color: inherit;
+            }
+            
+            .summary-item[data-kind="ratio"] .value {
+                color: inherit;
+            }
+            
+            /* 전체 합계 요약 바 */
+            
+            .global-summary {
+                display: flex;           /* 계산 전엔 숨김 */
+                align-items: center;
+                
+                flex-direction: column;
+                gap: 8px;
+                margin: 5px 20px 16px;     /* 위쪽에 붙는 한 줄 느낌 */
+                border-radius: 20px;
+                ;
+                border: 1px solid rgba(148,163,184,0.0);
+                font-size: 12px;
+                color: inherit;
+                
+            }
+                        
+            .global-summary .summary-title {
+                font-size: 13px;
+                font-weight: 600;
+                letter-spacing: 0.03em;
+                color: inherit;
+                margin-bottom: 2px;
+            }
+            
+            .global-summary .summary-caption {
+                font-size: 13px;
+                color: inherit;
+                line-height: 1.4;
+            }
+            
+            .global-summary .summary-total {
+                font-weight: 700;
+                color: inherit;
+            }
+            
+            .global-summary .summary-count {
+                font-weight: 700;
+                color: inherit;
+            }
+            
+            .global-summary .summary-right {
+                display: flex;
+                flex-direction: column;   /* 세로로 쌓기 */
+                align-items: flex-end;    /* 오른쪽 정렬 유지하고 싶으면 */
+                gap: 10px;
+            }
+            
+            
+            .global-summary .badge-row {
+                display: flex;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+            
+            .global-summary .box {
+                font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+                font-size: 14px;
+                padding: 6px 8px;
+                border-radius: 6px;
+                ;
+                border: 1px solid rgba(55, 65, 81, 0.9);
+                text-align: right;
+                color: inherit;
+            }
+            
+            .global-summary .badge {
+                display: inline-flex;
+                align-items: center;
+                padding: 3px 8px;
+                border-radius: 999px;
+                font-size: 12px;
+                border: 1px solid rgba(148,163,184,0.6);
+                ;
+                white-space: nowrap;
+            }
+            
+            .global-summary .badge-Data {
+                border-color: rgba(197,34,54,0.70);
+                ;
+                justify-content: center;
+                min-width: 60px;
+                border-radius: 0px;
+                cursor: pointer;
+            }
+            
+            .global-summary .badge-Reset {
+                border-color: rgba(59,130,246,0.7);
+                ;
+                justify-content: center;
+                min-width: 60px;
+                border-radius: 0px;
+                cursor: pointer;                
+            }
+            
+            .global-summary .badge-Clear {
+                border-color: rgba(244,114,182,0.7);
+                ;
+                justify-content: center;
+                min-width: 60px;
+                border-radius: 0px;
+                cursor: pointer;
+            }
+            
+            .global-summary .badge-Next {
+                border-color: rgba(20,151,64,0.70);
+                ;
+                justify-content: center;
+                min-width: 60px;
+                border-top-left-radius: 0;
+                border-top-right-radius: 20px 0;
+                border-bottom-left-radius: 0;
+                border-bottom-right-radius: 20px 20px;
+                cursor: pointer;
+            }
+            
+            .global-summary .badge-Total {
+                border-color: rgba(18,78,94,0.70);
+            }
+            
+            .global-summary .badge-invTotal {
+                border-color: rgba(250,204,21,0.7);
+                color: inherit;
+                ;
+                min-width: 250px;
+                justify-content: center;
+            }
+            
+            .global-summary .badge-scrapTotal {
+                border-color: rgba(249,145,72,0.70);
+                color: inherit;
+                ;
+                min-width: 250px;
+                justify-content: center;
+            }
+            
+            .global-summary .badge-materialTotal {
+                border-color: rgba(79,224,132,0.70);
+                color: inherit;
+                ;
+                min-width: 250px;
+                justify-content: center;
+            }
+            
+            .global-summary .badge-laborTotal {
+                border-color: rgba(84,198,248,0.70);
+                color: inherit;
+                ;
+                min-width: 250px;
+                justify-content: center;
+            }
+            
+            .global-summary .badge-devTotal {
+                border-color: rgba(202,154,249,0.70);
+                color: inherit;
+                ;
+                min-width: 250px;
+                justify-content: center;
+            }
+            
+            .global-summary .badge-prodTotal {
+                border-color: rgba(228,125,125,0.70);
+                color: inherit;
+                ;
+                min-width: 250px;
+                justify-content: center;
+            }
+            .hide-inner {
+                display: none !important;
+            }
+            
+            .global-summary-footer {                
+                border-top: 1px solid rgba(148, 163, 184, 0.4);
+                padding-top: 0.5rem;
+                display: flex;
+                justify-content: space-between; /* 좌우 여백 자동 분배 */
+                align-items: center;
+                flex-wrap: wrap; /* 화면 좁으면 자동 줄바꿈 */                
+                gap: 10px;
+            }
+            
+            /* 각 항목(라벨 + 값) */
+            .global-summary-footer .total-row {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 0.85rem;
+            }
+            
+            .global-summary-footer .total-label {
+                color: inherit;
+            }
+            
+            .global-summary-footer .total-value {
+                font-weight: 600;
+                min-width: 60px;
+                text-align: right;
+                color: inherit;
+            }
+            
+            
+            /* DATA 1/2/3가 저장돼 있을 때 상태 */
+            .global-summary .badge-Data.saved {
+                border-color: rgba(20,151,64,0.9);
+                ;
+                color: inherit;
+                font-weight: 600;
+            }
+        
+  </style>
+  <link rel="stylesheet" href="tools.css">
+  <link rel="stylesheet" href="finance.css">
+</head>
+<body class="finance-basic">
+  <dialog id="slotDialog" aria-labelledby="slotTitle" aria-describedby="slotDescription">
+    <h2 id="slotTitle"></h2>
+    <p id="slotDescription"></p>
+    <div>
+      <button type="button" data-action="close" autofocus>닫기</button>
+      <button type="button" data-action="load">불러오기</button>
+      <button type="button" data-action="overwrite">덮어쓰기</button>
+    </div>
+  </dialog>
+        
+        
+        <main>
+            <!-- 여기부터 finance 계산기 전체 -->
+            <div class="container">
+                <!-- 좌측 메뉴 -->
+                <aside class="sidebar">
+                    <h2>계산 항목 선택</h2>
+                    <input id="financeSearch" type="search" placeholder="계산 항목 검색" aria-label="계산 항목 검색">
+                    <div class="menu-group-title">재고 / 재공 (TAT)</div>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-invDays" />
+                            <span>재고일수 단축</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-invDays" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-invAmt" />
+                            <span>재고금액 감소</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-invAmt" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-tat" />
+                            <span>TAT 단축</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-tat" min="0" value="0" />
+                    </label>
+                    
+                    <div class="menu-group-title">발생 / 스크랩 / 수율 / 웨이퍼 / Rework</div>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-occRate" />
+                            <span>발생률 감소(%)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-occRate" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-occQty" />
+                            <span>발생량 감소(정량)&nbsp; &nbsp;</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-occQty" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-scrapRate" />
+                            <span>스크랩 발생률 감소(%)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-scrapRate" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-scrapQty" />
+                            <span>스크랩 발생량 감소</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-scrapQty" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-waferLossRate" />
+                            <span>웨이퍼 로스률 감소(%)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-waferLossRate" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-waferLossQty" />
+                            <span>웨이퍼 로스량 감소</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-waferLossQty" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-yieldStab" />
+                            <span>수율 향상(안정화)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-yieldStab" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-yieldRamp" />
+                            <span>수율 향상(Ramp-Up)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-yieldRamp" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-reworkRate" />
+                            <span>리웍 발생률 감소</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-reworkRate" min="0" value="0" />
+                    </label>
+                    
+                    <div class="menu-group-title">사용기준 / 사용량 / 단가 / 비용</div>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-stdUp" />
+                            <span>사용기준 증가</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-stdUp" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-stdDown" />
+                            <span>사용기준 감소</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-stdDown" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-usageEqp" />
+                            <span>전체사용량 감소(설비대수)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-usageEqp" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-usageTotal" />
+                            <span>전체사용량 감소(cc)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-usageTotal" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-unitEqp" />
+                            <span>단가 감축(설비대수)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-unitEqp" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-unitDown" />
+                            <span>단가 감축(cc)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-unitDown" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-costSave" />
+                            <span>비용 절감(수선비/재료비 등)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-costSave" min="0" value="0" />
+                    </label>
+                    
+                    <div class="menu-group-title">인건비</div>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-timeSave" />
+                            <span>시간 단축</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-timeSave" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-periodSave" />
+                            <span>기간 단축</span>
+                        </span>
+                        <input type="number" class="menu-qty"
+                               data-target="panel-periodSave" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-headSave" />
+                            <span>인원 단축</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-headSave" min="0" value="0" />
+                    </label>
+                    
+                    <div class="menu-group-title">계획 / 투자 / 개발</div>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-planSave" />
+                            <span>경영계획/투자품의 비용</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-planSave" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-investEff" />
+                            <span>설비 투자 효율화</span>
+                        </span>
+                        <input type="number" class="menu-qty"
+                               data-target="panel-investEff" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-devCost" />
+                            <span>개발비용 감소</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-devCost" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-devTime" />
+                            <span>개발기간 단축</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-devTime" min="0" value="0" />
+                    </label>
+                    
+                    <div class="menu-group-title">설비 / 운영</div>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-stdTime" />
+                            <span>ST 감소</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-stdTime" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-eqpProd" />
+                            <span>설비 생산성 향상(UPEH)</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-eqpProd" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-downLoss" />
+                            <span>정지 로스 감소</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-downLoss" min="0" value="0" />
+                    </label>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-rundown" />
+                            <span>런다운 감소</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-rundown" min="0" value="0" />
+                    </label>
+                    
+                    <div class="menu-group-title">기타</div>
+                    <label class="menu-item">
+                        <span class="item-left">
+                            <input type="checkbox" data-target="panel-areaProd" />
+                            <span>면적당 생산</span>
+                        </span>
+                        <input type="number" class="menu-qty" data-target="panel-areaProd" min="0" value="0" />
+                    </label>
+                </aside>
+                
+                <!-- 우측 내용 -->
+                <div class="content">
+                    <div class="content-inner">
+                       <div id="global-summary" class="global-summary" >
+                            
+                            <section class="card">
+                                <div class="card-header">
+                                    <h2>재무 효과 요약</h2>
+                                    <span class="helper-text">선택 항목만 합산 · DATA 1~3은 브라우저에 저장</span>
+                                </div>
+                                <div class="summary-grid">
+                                    <div class="summary-item">
+                                        <label>재고/재공</label>
+                                        <div class="value"><span class="total-value" id="invTotal-value">-</span></div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <label>품질/불량</label>
+                                        <div class="value"><span class="total-value" id="scrapTotal-value">-</span></div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <label>재료/단가</label>
+                                        <div class="value"><span class="total-value" id="materialTotal-value">-</span></div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <label>데이터 저장 / 불러오기</label>
+                                        <div class="box">
+                                        <div class="badge-row">
+                                            <button class="badge badge-Data">DATA 1</button>
+                                            <button class="badge badge-Data">DATA 2</button>
+                                            <button class="badge badge-Data">DATA 3</button>
+                                        </div>
+                                            </div>
+                                    </div>
+                                    <div class="summary-item" data-kind="ratio">
+                                        <label>인건비</label>
+                                        <div class="value"><span class="total-value" id="laborTotal-value">-</span></div>
+                                    </div>
+                                    <div class="summary-item" data-kind="ratio">
+                                        <label>투자/개발</label>
+                                        <div class="value"><span class="total-value" id="devTotal-value">-</span></div>
+                                    </div>
+                                    <div class="summary-item" data-kind="ratio">
+                                        <label>설비/운영</label>
+                                        <div class="value"><span class="total-value" id="prodTotal-value">-</span></div>
+                                    </div>
+                                    <div class="summary-item">
+                                        <label>데이터 관리</label>
+                                        <div class="box">
+                                        <div class="badge-row">
+                                            <button class="badge badge-Clear">저장 삭제</button>
+                                            <button class="badge badge-Reset" onclick="location.reload()">초기화</button>
+                                            
+                                        </div>
+                                            </div>
+                                    </div>
+                                </div>
+                            </section>
+                    </div>
+                        
+                        
+                        <div class="calculation-scroll">
+                        <div class="panel-grid">
+                            
+                            <!-- 재고일수 단축 -->
+                            <section id="panel-invDays" class="formula-panel">
+                                <h2>재고일수 단축</h2>
+                                <div class="cases" data-panel="invDays">
+                                    <div class="case">
+                                        <div class="formula-desc">
+                                            재고일수를 35일에서 30일로 단축한 경우 (월 재고금액 100억원)
+                                        </div>
+                                        <table class="input-table">
+                                            <tr><th>항목</th><th>입력값</th></tr>
+                                            <tr><td>개선 전 재고일수</td><td><input type="number" id="invDays-before" data-field="invDays-before" step="0.01" placeholder="(예시) 35일 → 35" /></td></tr>
+                                            <tr><td>개선 후 재고일수</td><td><input type="number" id="invDays-after" data-field="invDays-after" step="0.01" placeholder="(예시) 30일 → 30" /></td></tr>
+                                            <tr><td>월 재고비용</td><td><input type="number" id="invDays-monthly" data-field="invDays-monthly" step="0.01" placeholder="(예시) 10억원 → 1000000000" /></td></tr>
+                                            <tr><td>이자율(%)</td><td><input type="number" id="invDays-rate" data-field="invDays-rate" step="0.01" placeholder="(예시) 1.9% → 1.9" /></td></tr>
+                                        </table>
+                                        <button class="calc-btn" onclick="calcInvDays(this)">계산하기</button>
+                                        <div class="result" id="result-invDays">
+                                            <div><span class="result-label">기본 수식:</span> <span class="base">( ( 개선전 / 개선후 ) - 1 ) × 월재고비용 × ( 이자율 / 100 )</span></div>
+                                            <div><span class="result-label">대입 수식:</span> <span class="substitute">( ( 35일 / 30일 ) - 1 ) x 100억원 x ( 1.9% / 100 )</span></div>
+                                            <div><span class="result-label">결&nbsp;&nbsp;&nbsp;과:</span><span class="value">31,666,667원</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            
+                            <!-- 재고금액 감소 -->
+                            <section id="panel-invAmt" class="formula-panel">
+                                <h2>재고금액 감소</h2>
+                                <div class="cases" data-panel="invAmt">
+                                    <div class="case">
+                                        <div class="formula-desc">
+                                            월 재고금액을 50억원 → 30억으로 감소한 경우
+                                        </div>
+                                        <table class="input-table">
+                                            <tr><th>항목</th><th>입력값</th></tr>
+                                            <tr><td>개선 전 월 재고비용</td><td><input type="number" id="invAmt-before" data-field="invAmt-before" step="0.01" placeholder="(예시) 50억원 → 500000000" /></td></tr>
+                                            <tr><td>개선 후 월 재고비용</td><td><input type="number" id="invAmt-after" data-field="invAmt-after" step="0.01" placeholder="(예시) 30억원 → 300000000" /></td></tr>
+                                            <tr><td>이자율(%)</td><td><input type="number" id="invAmt-rate" data-field="invAmt-rate" step="0.01" placeholder="(예시) 1.9% → 1.9"/></td></tr>
+                                        </table>
+                                        <button class="calc-btn" onclick="calcInvAmt(this)">계산하기</button>
+                                        <div class="result" id="result-invAmt">
+                                            <div><span class="result-label">기본 수식:</span> <span class="base">(개선전 - 개선후 ) × (이자율 / 100)</span></div>
+                                            <div><span class="result-label">대입 수식:</span> <span class="substitute">( 50억원 - 30억원 ) x ( 1.9% / 100 )</span></div>
+                                            <div><span class="result-label">결과:</span> <span class="value">38,000,000</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            
+                            <!-- TAT 단축 -->
+                            <section id="panel-tat" class="formula-panel">
+                                <h2>TAT 단축</h2>
+                                <div class="cases" data-panel="tat">
+                                    <div class="case">
+                                        <div class="formula-desc">
+                                            TAT단축 = ((개선 전TAT / 개선 후TAT) - 1) × 월재공비용 × (이자율 / 100)
+                                        </div>
+                                        <table class="input-table">
+                                            <tr><th>항목</th><th>입력값</th></tr>
+                                            <tr><td>개선 전 TAT</td><td><input type="number" id="tat-before" data-field="tat-before" step="0.01" placeholder="(예시) 50일 → 50" /></td></tr>
+                                            <tr><td>개선 후 TAT</td><td><input type="number" id="tat-after" data-field="tat-after" step="0.01" placeholder="(예시) 382시간 → 15.91667" /></td></tr>
+                                            <tr><td>월 재공비용</td><td><input type="number" id="tat-monthly" data-field="tat-monthly" step="0.01" placeholder="(예시) 3천만원 → 300000000" /></td></tr>
+                                            <tr><td>이자율(%)</td><td><input type="number" id="tat-rate" data-field="tat-rate" step="0.01" placeholder="(예시) 5% → 5" /></td></tr>
+                                        </table>
+                                        <button class="calc-btn" onclick="calcTat(this)">계산하기</button>
+                                        <div class="result" id="result-tat">
+                                            <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                            <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                            <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            
+                            <!-- 발생률 감소 (%) -->
+                            <section id="panel-occRate" class="formula-panel">
+                                <h2>발생률 감소 (%)</h2>
+                                <div class="cases" data-panel="occRate">
+                                    <div class="case">
+                                        <div class="formula-desc">
+                                            발생량감소(%) = ((개선 전 발생률 / 개선 후발생률) - 1) × 발생량 × 처리단가
+                                        </div>
+                                        <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 발생률(0~1)</td><td><input type="number" id="occRate-beforeRate" data-field="occRate-beforeRate" step="0.0001" placeholder="(예시) 32.82% → 0.3282" /></td></tr>
+                                    <tr><td>개선 후 발생률(0~1)</td><td><input type="number" id="occRate-afterRate" data-field="occRate-afterRate" step="0.0001" placeholder="(예시) 20% → 0.2" /></td></tr>
+                                    <tr><td>발생량</td><td><input type="number" id="occRate-qty" data-field="occRate-qty" step="0.01" placeholder="(예시) 5.2k → 5200" /></td></tr>
+                                    <tr><td>처리단가</td><td><input type="number" id="occRate-unit" data-field="occRate-unit" step="0.01" placeholder="(예시) 3200원 → 3200" /></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcOccRate(this)">계산하기</button>
+                                  <div class="result" id="result-occRate">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 발생량 감소 (수량 기준) -->
+                            <section id="panel-occQty" class="formula-panel">
+                              <h2>발생량 감소 (수량 기준)</h2>
+                              <div class="cases" data-panel="occQty">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    발생량감소(cc) = (개선 전발생량 - 개선 후발생량) × 처리단가
+                                  </div>
+                                  <table class="input-table">
+                                      <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 발생량</td><td><input type="number" id="occQty-before" data-field="occQty-before" step="0.01" placeholder="(예시) 15k → 15000" /></td></tr>
+                                    <tr><td>개선 후 발생량</td><td><input type="number" id="occQty-after" data-field="occQty-after" step="0.01" placeholder="(예시) 523개 혹은 cc → 523" /></td></tr>
+                                    <tr><td>처리단가</td><td><input type="number" id="occQty-unit" data-field="occQty-unit" step="0.01" placeholder="(예시) 8300원 → 8300" /></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcOccQty(this)">계산하기</button>
+                                  <div class="result" id="result-occQty">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 스크랩 발생률 감소 -->
+                            <section id="panel-scrapRate" class="formula-panel">
+                              <h2>스크랩 발생률 감소</h2>
+                              <div class="cases" data-panel="scrapRate">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    스크랩발생률감소 = ((개선 전스크랩률 (0~1) / 개선 후스크랩률 (0~1)) - 1) × 개선 후 스크랩양 × Chip원가 × 환율 × 기여도 × 12
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 스크랩률(0~1)</td><td><input type="number" id="scrapRate-beforeRate" data-field="scrapRate-beforeRate" step="0.0001" placeholder="(예시) 11.23 → 0.1123" /></td></tr>
+                                    <tr><td>개선 후 스크랩률(0~1)</td><td><input type="number" id="scrapRate-afterRate" data-field="scrapRate-afterRate" step="0.0001" placeholder="(예시) 3% → 0.03" /></td></tr>
+                                    <tr><td>개선 후 스크랩양</td><td><input type="number" id="scrapRate-qtyAfter" data-field="scrapRate-qtyAfter" step="0.01" placeholder="(예시) 1,423 ea → 1423" /></td></tr>
+                                    <tr><td>Chip 원가</td><td><input type="number" id="scrapRate-cost" data-field="scrapRate-cost" step="0.01" placeholder="(예시) $10.23 → 10.23" /></td></tr>
+                                    <tr><td>환율(원/달러)</td><td><input type="number" id="scrapRate-fx" data-field="scrapRate-fx" data-autofx="usd-krw" step="0.01" placeholder="(안내) 1달러 환율 검색 후 입력" /></td></tr>
+                                    <tr><td>기여도(0~1)</td><td><input type="number" id="scrapRate-contrib" data-field="scrapRate-contrib" step="0.01" value="1" placeholder="(예시) 100% → 1" /></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcScrapRate(this)">계산하기</button>
+                                  <div class="result" id="result-scrapRate">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 스크랩 발생량 감소 -->
+                            <section id="panel-scrapQty" class="formula-panel">
+                              <h2>스크랩 발생량 감소</h2>
+                              <div class="cases" data-panel="scrapQty">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    스크랩발생량감소 = (개선 전스크랩량 - 개선 후스크랩량) × Chip원가 × 환율 × 기여도 × 12
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 스크랩량</td><td><input type="number" id="scrapQty-before" data-field="scrapQty-before" step="0.01" placeholder="(예시) 3.2k → 3200" /></td></tr>
+                                    <tr><td>개선 후 스크랩량</td><td><input type="number" id="scrapQty-after" data-field="scrapQty-after" step="0.01" placeholder="(예시) 1,423 ea → 1423" /></td></tr>
+                                    <tr><td>Chip 원가</td><td><input type="number" id="scrapQty-cost" data-field="scrapQty-cost" step="0.01" placeholder="(예시) $10.23 → 10.23" /></td></tr>
+                                    <tr><td>환율(원/달러)</td><td><input type="number" id="scrapQty-fx" data-field="scrapQty-fx" data-autofx="usd-krw" step="0.01" placeholder="(안내) 1달러 환율 검색 후 입력" /></td></tr>
+                                    <tr><td>기여도(0~1)</td><td><input type="number" id="scrapQty-contrib" data-field="scrapQty-contrib" step="0.01" value="1" placeholder="(예시) 100% → 1" /></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcScrapQty(this)">계산하기</button>
+                                  <div class="result" id="result-scrapQty">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 웨이퍼 로스률 -->
+                            <section id="panel-waferLossRate" class="formula-panel">
+                              <h2>웨이퍼 로스률</h2>
+                              <div class="cases" data-panel="waferLossRate">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    웨이퍼 로스율 · 원본의 설명과 계산식이 다릅니다. 아래 결과는 원본 계산식 기준이므로 적용 전 산식을 확인하세요.
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 로스률(0~1)</td><td><input type="number" id="waferLossRate-beforeRate" data-field="waferLossRate-beforeRate" step="0.0001" placeholder="(예시) 11.23% → 0.1123" /></td></tr>
+                                    <tr><td>개선 후 로스률(0~1)</td><td><input type="number" id="waferLossRate-afterRate" data-field="waferLossRate-afterRate" step="0.0001" placeholder="(예시) 3% → 0.03" /></td></tr>
+                                    <tr><td>발생량</td><td><input type="number" id="waferLossRate-qty" data-field="waferLossRate-qty" step="0.01" /></td></tr>
+                                    <tr><td>판가</td><td><input type="number" id="waferLossRate-price" data-field="waferLossRate-price" step="0.01" placeholder="(예시) $10.23 → 10.23" /></td></tr>
+                                    <tr><td>환율(원/달러)</td><td><input type="number" id="waferLossRate-fx" data-field="waferLossRate-fx" data-autofx="usd-krw" step="0.01" placeholder="(안내) 1달러 환율 검색 후 입력" /></td></tr>
+                                    <tr><td>기여도(0~1)</td><td><input type="number" id="waferLossRate-contrib" data-field="waferLossRate-contrib" step="0.01" value="1" placeholder="(예시) 100% → 1" /></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcWaferLossRate(this)">계산하기</button>
+
+                                  <div class="result" id="result-waferLossRate">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 웨이퍼 로스량 -->
+                            <section id="panel-waferLossQty" class="formula-panel">
+                              <h2>웨이퍼 로스량</h2>
+                              <div class="cases" data-panel="waferLossQty">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    웨이퍼 로스량 = (개선 전 웨이퍼 로스량 - 개선 후 웨이퍼 로스량) × (웨이퍼판가/2) × 환율 × 기여도 × 12
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 로스량</td><td><input type="number" id="waferLossQty-beforeRate" data-field="waferLossQty-beforeRate" step="0.0001" placeholder="(예시) 3.2k → 3200" /></td></tr>
+                                    <tr><td>개선 후 로스량</td><td><input type="number" id="waferLossQty-afterRate" data-field="waferLossQty-afterRate" step="0.0001" placeholder="(예시) 1,423 ea → 1423" /></td></tr>
+                                    <tr><td>웨이퍼 판가</td><td><input type="number" id="waferLossQty-price" data-field="waferLossQty-price" step="0.01" placeholder="(예시) $10.23 → 10.23" /></td></tr>
+                                    <tr><td>환율(원/달러)</td><td><input type="number" id="waferLossQty-fx" data-field="waferLossQty-fx" data-autofx="usd-krw" step="0.01" placeholder="(안내) 1달러 환율 검색 후 입력" /></td></tr>
+                                    <tr><td>기여도(0~1)</td><td><input type="number" id="waferLossQty-contrib" data-field="waferLossQty-contrib" step="0.01" value="1" placeholder="(예시) 5% → 0.05" /></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcWaferLossQty(this)">계산하기</button>
+                                  <div class="result" id="result-waferLossQty">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 수율 향상 (안정화 단계) -->
+                            <section id="panel-yieldStab" class="formula-panel">
+                              <h2>수율 향상 (안정화)</h2>
+                              <div class="cases" data-panel="yieldStab">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    수율향상(안정화) = (1 - (개선 전수율 / 개선 후수율)) × 전체Chip수량 × 생산량(월) × (판가/2) × 환율 × 기여도 × 개월
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 수율(0~1)</td><td><input type="number" id="yieldStab-before" data-field="yieldStab-before" step="0.0001" placeholder="(예시) 11.23% → 0.1123"/></td></tr>
+                                    <tr><td>개선 후 수율(0~1)</td><td><input type="number" id="yieldStab-after" data-field="yieldStab-after" step="0.0001" placeholder="(예시) 3% → 0.03"/></td></tr>
+                                    <tr><td>전체 Chip수량</td><td><input type="number" id="yieldStab-chips" data-field="yieldStab-chips" step="1" placeholder="(예시) 3% → 0.03"/></td></tr>
+                                    <tr><td>생산량(월)</td><td><input type="number" id="yieldStab-monthly" data-field="yieldStab-monthly" step="1" placeholder="(예시) 14k → 1400" /></td></tr>
+                                    <tr><td>칩 판가($)</td><td><input type="number" id="yieldStab-price" data-field="yieldStab-price" step="0.01" placeholder="(예시) $10.23 → 10.23" /></td></tr>
+                                    <tr><td>환율(원/달러)</td><td><input type="number" id="yieldStab-fx" data-field="yieldStab-fx" data-autofx="usd-krw" step="0.01" placeholder="(안내) 1달러 환율 검색 후 입력"/></td></tr>
+                                    <tr><td>기여도(0~1)</td><td><input type="number" id="yieldStab-contrib" data-field="yieldStab-contrib" step="0.01" value="1" placeholder="(예시) 5% → 0.05" /></td></tr>
+                                    <tr><td>개월</td><td><input type="number" id="yieldStab-months" data-field="yieldStab-months" step="1" value="12" placeholder="(예시) 5개월 → 5"/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcYieldStab(this)">계산하기</button>
+                                  <div class="result" id="result-yieldStab">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 수율 향상 (램프업) -->
+                            <section id="panel-yieldRamp" class="formula-panel">
+                              <h2>수율 향상 (램프업)</h2>
+                              <div class="cases" data-panel="yieldRamp">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    수율향상(램프업) = 개선시점수율향상분 × Chip수량 × 생산량(월) × (칩판가/2) × 환율 × 개월
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>수율 향상분</td><td><input type="number" id="yieldRamp-improv" data-field="yieldRamp-improv" step="0.0001" placeholder="(예시) 2.95% → 0.0295"/></td></tr>
+                                    <tr><td>Chip수량</td><td><input type="number" id="yieldRamp-chips" data-field="yieldRamp-chips" step="1" placeholder="(예시) 385ea → 385"/></td></tr>
+                                    <tr><td>생산량(월)</td><td><input type="number" id="yieldRamp-monthly" data-field="yieldRamp-monthly" step="1" placeholder="(예시) 10M → 1000000"/></td></tr>
+                                    <tr><td>칩 판가($)</td><td><input type="number" id="yieldRamp-price" data-field="yieldRamp-price" step="0.01" placeholder="(예시) $10.23 → 10.23" ></td></tr>
+                                    <tr><td>환율(원/달러)</td><td><input type="number" id="yieldRamp-fx" data-field="yieldRamp-fx" data-autofx="usd-krw" step="0.01" class="fx-input" placeholder="(안내) 1달러 환율 검색 후 입력"/></td></tr>
+                                    <tr><td>개월</td><td><input type="number" id="yieldRamp-months" data-field="yieldRamp-months" step="1" value="12" placeholder="(예시) 5개월 → 5"/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcYieldRamp(this)">계산하기</button>
+                                  <div class="result" id="result-yieldRamp">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 리웍 발생률 감소 -->
+                            <section id="panel-reworkRate" class="formula-panel">
+                              <h2>리웍 발생률 감소</h2>
+                              <div class="cases" data-panel="reworkRate">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    리웍 발생률 감소 = (((개선 전 리웍률 / 개선 후 리웍률) - 1) × 개선 후 월리웍량 / 생산CAPA) × 개선설비대수 × (설비대당가격 / 5)
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 리웍율(%)</td><td><input type="number" id="reworkRate-beforeRate" data-field="reworkRate-beforeRate" step="0.0001"  placeholder="(예시) 11.23% → 0.1123"/></td></tr>
+                                    <tr><td>개선 후 리웍율(%)</td><td><input type="number" id="reworkRate-afterRate" data-field="reworkRate-afterRate" step="0.0001"  placeholder="(예시) 3% → 0.03"/></td></tr>
+                                    <tr><td>개선 후 월 리웍량</td><td><input type="number" id="reworkRate-monthly" data-field="reworkRate-monthly" step="0.01"  placeholder="(예시) 1.14k → 1140"/></td></tr>
+                                    <tr><td>생산 CAPA</td><td><input type="number" id="reworkRate-capacity" data-field="reworkRate-capacity" step="0.01"  placeholder="(예시) 38k → 0.03"/></td></tr>
+                                    <tr><td>개선 설비대수</td><td><input type="number" id="reworkRate-eqp" data-field="reworkRate-eqp" step="1" placeholder="(예시) 25대 → 25"/></td></tr>
+                                    <tr><td>설비 가격(원)</td><td><input type="number" id="reworkRate-price" data-field="reworkRate-price" step="1" placeholder="(예시) 7억원 → 700000000"/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcReworkRate(this)">계산하기</button>
+                                  <div class="result" id="result-reworkRate">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 사용기준 증가 -->
+                            <section id="panel-stdUp" class="formula-panel">
+                              <h2>사용기준 증가</h2>
+                              <div class="cases" data-panel="stdUp">
+                                <div class="case">
+
+                                  <div class="formula-desc">
+                                    사용기준 향상(효율증가) = ((개선 후 사용기준 / 개선 전 사용기준) - 1) × 사용량 × 단가
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 사용기준</td><td><input type="number" id="stdUp-before" data-field="stdUp-before" step="0.01" placeholder="(예시) 라이프타임 90일 → 90"/></td></tr>
+                                    <tr><td>개선 후 사용기준</td><td><input type="number" id="stdUp-after" data-field="stdUp-after" step="0.01" placeholder="(예시) 라이프타임 → 180"/></td></tr>
+                                    <tr><td>사용량</td><td><input type="number" id="stdUp-qty" data-field="stdUp-qty" step="0.01" placeholder="(예시) 연간 3200개 → 3200"/></td></tr>
+                                    <tr><td>단가(원)</td><td><input type="number" id="stdUp-price" data-field="stdUp-price" step="0.01" placeholder="(예시) 42,000원/개 → 42000"/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcStdUp(this)">계산하기</button>
+                                  <div class="result" id="result-stdUp">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 사용기준 감소 -->
+                            <section id="panel-stdDown" class="formula-panel">
+                              <h2>사용기준 감소</h2>
+                              <div class="cases" data-panel="stdDown">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    사용기준감소 = (1 - (개선 후 사용기준 / 개선 전 사용기준)) × 사용량 × 단가
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 사용기준</td><td><input type="number" id="stdDown-before" data-field="stdDown-before" step="0.01" placeholder="(예시) 3,289 Nm³/톤 → 3289"/></td></tr>
+                                    <tr><td>개선 후 사용기준</td><td><input type="number" id="stdDown-after" data-field="stdDown-after" step="0.01" placeholder="(예시) 3,194 Nm³/톤 → 3194"/></td></tr>
+                                    <tr><td>사용량</td><td><input type="number" id="stdDown-qty" data-field="stdDown-qty" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>단가</td><td><input type="number" id="stdDown-price" data-field="stdDown-price" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcStdDown(this)">계산하기</button>
+                                  <div class="result" id="result-stdDown">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 전체사용량 감소 (설비대수) -->
+                            <section id="panel-usageEqp" class="formula-panel">
+                              <h2>전체사용량 감소 (설비대수)</h2>
+                              <div class="cases" data-panel="usageEqp">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    전체사용량감소(설비대수) = (개선 전 대당사용량 - 개선 후 대당사용량) × 단가 × 설비대수
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 대당 사용량</td><td><input type="number" id="usageEqp-before" data-field="usageEqp-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 대당 사용량</td><td><input type="number" id="usageEqp-after" data-field="usageEqp-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>단가</td><td><input type="number" id="usageEqp-price" data-field="usageEqp-price" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비대수</td><td><input type="number" id="usageEqp-eqp" data-field="usageEqp-eqp" step="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcUsageEqp(this)">계산하기</button>
+                                  <div class="result" id="result-usageEqp">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 전체사용량 감소 (cc) -->
+                            <section id="panel-usageTotal" class="formula-panel">
+                              <h2>전체사용량 감소 (cc)</h2>
+                              <div class="cases" data-panel="usageTotal">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    전체사용량감소(cc) = (개선 전사용량 - 개선 후사용량) × 단가
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 사용량</td><td><input type="number" id="usageTotal-before" data-field="usageTotal-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 사용량</td><td><input type="number" id="usageTotal-after" data-field="usageTotal-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>단가</td><td><input type="number" id="usageTotal-price" data-field="usageTotal-price" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcUsageTotal(this)">계산하기</button>
+                                  <div class="result" id="result-usageTotal">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 단가 감축 (설비대수) -->
+                            <section id="panel-unitEqp" class="formula-panel">
+                              <h2>단가 감축 (설비대수)</h2>
+                              <div class="cases" data-panel="unitEqp">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    단가감축(설비대수) = (개선 전단가 - 개선 후단가) × 대당 사용량 × 설비대수
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 단가</td><td><input type="number" id="unitEqp-before" data-field="unitEqp-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 단가</td><td><input type="number" id="unitEqp-after" data-field="unitEqp-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>대당 사용량</td><td><input type="number" id="unitEqp-usage" data-field="unitEqp-usage" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비대수</td><td><input type="number" id="unitEqp-eqp" data-field="unitEqp-eqp" step="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcUnitEqp(this)">계산하기</button>
+                                  <div class="result" id="result-unitEqp">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 단가 감축 (cc) -->
+                            <section id="panel-unitDown" class="formula-panel">
+                              <h2>단가 감축 (cc)</h2>
+                              <div class="cases" data-panel="unitDown">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    단가감축(cc) = (개선 전단가 - 개선 후단가) × 사용량
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 단가</td><td><input type="number" id="unitDown-before" data-field="unitDown-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 단가</td><td><input type="number" id="unitDown-after" data-field="unitDown-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>사용량</td><td><input type="number" id="unitDown-qty" data-field="unitDown-qty" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcUnitDown(this)">계산하기</button>
+                                  <div class="result" id="result-unitDown">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 비용 절감 (기계료/수선비/재료비) -->
+                            <section id="panel-costSave" class="formula-panel">
+                              <h2>비용 절감 (기계료/수선비/재료비)</h2>
+                              <div class="cases" data-panel="costSave">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    비용절감 = (개선 전단가 - 개선 후단가) × 수량
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 단가</td><td><input type="number" id="costSave-before" data-field="costSave-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 단가</td><td><input type="number" id="costSave-after" data-field="costSave-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>수량</td><td><input type="number" id="costSave-qty" data-field="costSave-qty" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcCostSave(this)">계산하기</button>
+                                  <div class="result" id="result-costSave">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 시간 단축 -->
+                            <section id="panel-timeSave" class="formula-panel">
+                              <h2>업무시간 단축</h2>
+                              <div class="cases" data-panel="timeSave">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    업무시간단축 = (개선 전 회당업무시간 - 개선 후 회당업무시간) × 작업횟수 × (임금 / 총업무시간) × 인원수 × 개월
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 회당 업무시간(시간)</td><td><input type="number" id="timeSave-before" data-field="timeSave-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 회당 업무시간(시간)</td><td><input type="number" id="timeSave-after" data-field="timeSave-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>작업횟수(회)</td><td><input type="number" id="timeSave-count" data-field="timeSave-count" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>임금(연간, 원/인)</td><td><input type="number" id="timeSave-wage" data-field="timeSave-wage" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>총업무시간(연간, 시간)</td><td><input type="number" id="timeSave-total" data-field="timeSave-total" step="1" value="2080" placeholder="(안내) 260일 기준 2080시간"/></td></tr>
+                                    <tr><td>인원수(명)</td><td><input type="number" id="timeSave-head" data-field="timeSave-head" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개월</td><td><input type="number" id="timeSave-months" data-field="timeSave-months" step="1" value="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcTimeSave(this)">계산하기</button>
+                                  <div class="result" id="result-timeSave">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결 과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+                            <!-- 기간 단축 -->
+                            <section id="panel-periodSave" class="formula-panel">
+                                <h2>기간 단축</h2>
+                                <div class="cases" data-panel="periodSave">
+                                    <div class="case">
+                                        <div class="formula-desc">
+                                            기간 단축 = ((개선 전 업무시간 / 2080) - (개선 후 업무시간 / 2080)) × 연봉 × 인원
+                                        </div>
+                                        <table class="input-table">
+                                            <tr><th>항목</th><th>입력값</th></tr>
+                                            <tr><td>개선 전 업무시간 (시간)</td><td><input type="number" data-field="period-before" step="1" placeholder="예: 2,080" /></td></tr>
+                                            <tr><td>개선 후 업무시간 (시간)</td><td><input type="number" data-field="period-after" step="1" placeholder="예: 1,800" /></td></tr>
+                                            <tr><td>연봉 (원/인)</td><td><input type="number" data-field="period-salary" step="1" placeholder="예: 60,000,000" /></td></tr>
+                                            <tr><td>인원 수 (명)</td><td><input type="number" data-field="period-head" step="1" placeholder="예: 3" /></td></tr>
+                                        </table>
+                                        <button class="calc-btn" onclick="calcPeriodSave(this)">계산하기</button>
+                                        <div class="result">
+                                            <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                            <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                            <div><span class="result-label">결 과:</span> <span class="value"></span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- 인원 단축 -->
+                            <section id="panel-headSave" class="formula-panel">
+                              <h2>인원 단축</h2>
+                              <div class="cases" data-panel="headSave">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    인원단축 = (개선 전작업인원수 - 개선 후작업인원수) × 임금
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 작업 인원수(명)</td><td><input type="number" id="headSave-before" data-field="headSave-before" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 작업 인원수(명)</td><td><input type="number" id="headSave-after" data-field="headSave-after" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>임금(기간 기준, 원/인)</td><td><input type="number" id="headSave-wage" data-field="headSave-wage" step="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcHeadSave(this)">계산하기</button>
+                                  <div class="result" id="result-headSave">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 경영계획/투자품의 비용 -->
+                            <section id="panel-planSave" class="formula-panel">
+                              <h2>경영계획/투자품의 비용</h2>
+                              <div class="cases" data-panel="planSave">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    비용차 = 계획비용 - 실적비용
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>계획비용</td><td><input type="number" id="planSave-plan" data-field="planSave-plan" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>실적비용</td><td><input type="number" id="planSave-actual" data-field="planSave-actual" step="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcPlanSave(this)">계산하기</button>
+                                  <div class="result" id="result-planSave">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+                            
+                            <!-- 설비 투자 효율화 -->
+                            <section id="panel-investEff" class="formula-panel">
+                                <h2>설비 투자 효율화</h2>
+                                <div class="cases" data-panel="investEff">
+                                    <div class="case">
+                                        <div class="formula-desc">
+                                            설비 투자 효율화 = ((개선 전 투자금액 - 개선 후 투자금액) / 개선 전 감가상각 연수) × (기여도 + 이자율) × 설비 대수
+                                        </div>
+                                        <table class="input-table">
+                                            <tr><th>항목</th><th>입력값</th></tr>
+                                            <tr><td>개선 전 투자금액 (원)</td><td><input type="number" id="invest-beforeAmt" data-field="invest-beforeAmt" step="1" placeholder="예: 1,000,000,000" /></td></tr>
+                                            <tr><td>개선 후 투자금액 (원)</td><td><input type="number" id="invest-afterAmt" data-field="invest-afterAmt" step="1" placeholder="예: 800,000,000" /></td></tr>
+                                            <tr><td>개선 전 감가상각 연수 (년)</td><td><input type="number" id="invest-deprYears" data-field="invest-deprYears" step="1" placeholder="예: 5" /></td></tr>
+                                            <tr><td>기여도 (%)</td><td><input type="number" id="invest-contrib" data-field="invest-contrib" step="0.1" placeholder="예: 70" /></td></tr>
+                                            <tr><td>이자율 (%)</td><td><input type="number" id="invest-rate" data-field="invest-rate" step="0.1" placeholder="예: 5" /></td></tr>
+                                            <tr><td>설비 대수 (대)</td><td><input type="number" id="invest-eqpCount" data-field="invest-eqpCount" step="1" placeholder="예: 10" /></td></tr>
+                                        </table>
+                                        <button class="calc-btn" onclick="calcInvestEff(this)">계산하기</button>
+                                        <div class="result">
+                                            <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                            <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                            <div><span class="result-label">결 과:</span> <span class="value"></span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            
+                            <!-- 개발비용 감소 -->
+                            <section id="panel-devCost" class="formula-panel">
+                              <h2>개발비용 감소</h2>
+                              <div class="cases" data-panel="devCost">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    개발비용감소 = (개선 전개발비용 - 개선 후개발비용) × 개발건수
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 개발비용 (건당)</td><td><input type="number" id="devCost-before" data-field="devCost-before" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 개발비용 (건당)</td><td><input type="number" id="devCost-after" data-field="devCost-after" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개발건수</td><td><input type="number" id="devCost-count" data-field="devCost-count" step="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcDevCost(this)">계산하기</button>
+                                  <div class="result" id="result-devCost">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 개발기간 단축 -->
+                            <section id="panel-devTime" class="formula-panel">
+                              <h2>개발기간 단축</h2>
+                              <div class="cases" data-panel="devTime">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    개발기간단축(일) = ((개선 전 개발기간 / 개선 후 개발기간) - 1) × 개발비용 × 개발건수
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 개발기간(일)</td><td><input type="number" id="devTime-before" data-field="devTime-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 개발기간(일)</td><td><input type="number" id="devTime-after" data-field="devTime-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개발비용(건당)</td><td><input type="number" id="devTime-cost" data-field="devTime-cost" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개발건수</td><td><input type="number" id="devTime-count" data-field="devTime-count" step="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcDevTime(this)">계산하기</button>
+                                  <div class="result" id="result-devTime">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- ST 감소 -->
+                            <section id="panel-stdTime" class="formula-panel">
+                              <h2>ST 감소</h2>
+                              <div class="cases" data-panel="stdTime">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    ST감소 = ((개선 전ST / 개선 후ST) - 1) × 설비점유율 × 설비대수 × (설비가격 / 5) × 기여도
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 ST</td><td><input type="number" id="stdTime-before" data-field="stdTime-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 ST</td><td><input type="number" id="stdTime-after" data-field="stdTime-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비 점유율(%)</td><td><input type="number" id="stdTime-util" data-field="stdTime-util" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비대수</td><td><input type="number" id="stdTime-eqp" data-field="stdTime-eqp" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비 가격(원)</td><td><input type="number" id="stdTime-price" data-field="stdTime-price" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>기여도(0~1)</td><td><input type="number" id="stdTime-contrib" data-field="stdTime-contrib" step="0.01" value="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcStdTime(this)">계산하기</button>
+                                  <div class="result" id="result-stdTime">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 설비 생산성 향상 -->
+                            <section id="panel-eqpProd" class="formula-panel">
+                              <h2>설비 생산성 향상</h2>
+                              <div class="cases" data-panel="eqpProd">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    설비생산성향상 = ((개선 후생산성 / 개선 전생산성) - 1) × 설비대수 × (설비가격 / 5) × 기여도
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 생산성</td><td><input type="number" id="eqpProd-before" data-field="eqpProd-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 생산성</td><td><input type="number" id="eqpProd-after" data-field="eqpProd-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비대수</td><td><input type="number" id="eqpProd-eqp" data-field="eqpProd-eqp" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비 가격(원)</td><td><input type="number" id="eqpProd-price" data-field="eqpProd-price" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>기여도(0~1)</td><td><input type="number" id="eqpProd-contrib" data-field="eqpProd-contrib" step="0.01" value="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcEqpProd(this)">계산하기</button>
+                                  <div class="result" id="result-eqpProd">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 정지 로스 감소 -->
+                            <section id="panel-downLoss" class="formula-panel">
+                              <h2>정지 로스 감소</h2>
+                              <div class="cases" data-panel="downLoss">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    정지로스감소 = ((개선 전정지시간 / 총작업시간) - (개선 후정지시간 / 총작업시간)) × 설비대수 × (대당가격 / 5) × 기여도
+                                  </div>
+                                  <table class="input-table">
+                                    <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 정지시간(분)</td><td><input type="number" id="downLoss-before" data-field="downLoss-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 정지시간(분)</td><td><input type="number" id="downLoss-after" data-field="downLoss-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>총작업시간(분)</td><td><input type="number" id="downLoss-total" data-field="downLoss-total" step="1" value="1440" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비대수</td><td><input type="number" id="downLoss-eqp" data-field="downLoss-eqp" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비 가격(원)</td><td><input type="number" id="downLoss-price" data-field="downLoss-price" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>기여도(0~1)</td><td><input type="number" id="downLoss-contrib" data-field="downLoss-contrib" step="0.01" value="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcDownLoss(this)">계산하기</button>
+                                  <div class="result" id="result-downLoss">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 런다운 감소 -->
+                            <section id="panel-rundown" class="formula-panel">
+                              <h2>런다운 감소</h2>
+                              <div class="cases" data-panel="rundown">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    런다운감소 = ((개선 전런다운시간 / 총작업시간) - (개선 후런다운시간 / 총작업시간)) × 설비대수 × (대당가격 / 5) × 기여도
+                                  </div>
+                                  <table class="input-table">
+                                      <tr><th>항목</th><th>입력값</th></tr>
+                                    <tr><td>개선 전 런다운시간</td><td><input type="number" id="rundown-before" data-field="rundown-before" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>개선 후 런다운시간</td><td><input type="number" id="rundown-after" data-field="rundown-after" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>총작업시간(분)</td><td><input type="number" id="rundown-total" data-field="rundown-total" step="1" value="1440" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비대수</td><td><input type="number" id="rundown-eqp" data-field="rundown-eqp" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>설비 가격(원)</td><td><input type="number" id="rundown-price" data-field="rundown-price" step="1" placeholder="(예시)  → "/></td></tr>
+                                    <tr><td>기여도(0~1)</td><td><input type="number" id="rundown-contrib" data-field="rundown-contrib" step="0.01" value="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcRundown(this)">계산하기</button>
+                                  <div class="result" id="result-rundown">
+                                    <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                    <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                    <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+
+                            <!-- 면적당 생산 -->
+                            <section id="panel-areaProd" class="formula-panel">
+                              <h2>면적당 생산</h2>
+                              <div class="cases" data-panel="areaProd">
+                                <div class="case">
+                                  <div class="formula-desc">
+                                    면적당생산 = 활용완료면적(개선 전 면적 - 개선 후 면적) × 평당건설비용
+                                  </div>                                    
+                                  <table class="input-table">
+                                      <tr><th>항목</th><th>입력값</th></tr>
+                                      <tr><td>개선 전 면적</td><td><input type="number" id="areaProd-beforearea" data-field="areaProd-beforearea" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                      <tr><td>개선 후 면적</td><td><input type="number" id="areaProd-afterarea" data-field="areaProd-afterarea" step="0.01" placeholder="(예시)  → "/></td></tr>
+                                      <tr><td>평당 건설비용</td><td><input type="number" id="areaProd-cost" data-field="areaProd-cost" step="1" placeholder="(예시)  → "/></td></tr>
+                                  </table>
+                                  <button class="calc-btn" onclick="calcAreaProd(this)">계산하기</button>
+                                  <div class="result" id="result-areaProd">
+                                      <div><span class="result-label">기본 수식:</span> <span class="base"></span></div>
+                                      <div><span class="result-label">대입 수식:</span> <span class="substitute"></span></div>
+                                      <div><span class="result-label">결과:</span> <span class="value"></span></div>
+                                  </div>
+                                </div>
+                              </div>
+                            </section>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+            </div>
+        </main>
+
+<script>
+  // 각 표의 입력 순서에 맞춘 예시. 실제 합계에는 사용자가 적용한 값만 포함한다.
+  const samples = {
+    invDays: [35,30,10000000000,1.9], invAmt: [5000000000,3000000000,1.9],
+    tat: [12,10,3000000000,2], occRate: [.04,.03,1200,5000], occQty: [1500,1200,5000],
+    scrapRate: [.02,.015,1500,2,1350,.5], scrapQty: [2000,1500,2,1350,.5],
+    waferLossRate: [.04,.03,10000,10,1350,.5], waferLossQty: [25,18,500,1350,.5],
+    yieldStab: [.95,.97,300,1000,10,1350,.5,12], yieldRamp: [.02,300,1000,10,1350,3],
+    reworkRate: [4,3,300,10000,4,500000000], stdUp: [100,120,500,8000],
+    stdDown: [100,80,500,8000], usageEqp: [120,90,1500,10], usageTotal: [12000,9500,1500],
+    unitEqp: [8000,7200,120,10], unitDown: [1500,1200,10000], costSave: [50000,42000,1200],
+    timeSave: [2,1,10,60000000,2080,3,12], periodSave: [2080,1800,60000000,3],
+    headSave: [6,5,60000000], planSave: [50000000,43000000],
+    investEff: [200000000,150000000,5,70,2,2], devCost: [10000000,8000000,3],
+    devTime: [60,50,10000000,3], stdTime: [12,10,80,4,500000000,.5],
+    eqpProd: [200,240,4,500000000,.5], downLoss: [120,60,9600,4,500000000,.5],
+    rundown: [100,70,9600,4,500000000,.5], areaProd: [100,85,3000000]
+  };
+  const grid = document.querySelector('.panel-grid');
+  grid.querySelectorAll('.cases').forEach(wrap => {
+    const values = samples[wrap.dataset.panel];
+    wrap.querySelectorAll('input[data-field]').forEach((field,i) => {
+      const row = field.closest('tr');
+      field.setAttribute('aria-label',row.cells[0].textContent);
+      const example = values[i].toLocaleString('ko-KR',{maximumFractionDigits:6});
+      field.removeAttribute('value');
+      field.placeholder = `예: ${example}`;
+      field.title = `예시: ${example}`;
+      if (field.dataset.field.includes('before')) row.classList.add('before');
+      if (field.dataset.field.includes('after')) row.classList.add('after');
+      field.step = 'any';
+    });
+    wrap.querySelector('.calc-btn').insertAdjacentHTML('beforebegin','<button type="button" class="fill-example">샘플 입력</button>');
+    wrap.querySelector('.result').hidden = true;
+  });
+  function showExample(card) {
+    const fields = card.querySelectorAll('input[data-field]');
+    if ([...fields].some(field => field.value !== '' || field.validity.badInput)) return false;
+    // 계산은 복사본에서 실행하고 화면에는 집계 속성이 없는 결과만 표시한다.
+    const values = samples[card.closest('.cases').dataset.panel];
+    const copy = card.cloneNode(true);
+    copy.querySelectorAll('input[data-field]').forEach((field,i) => field.value = values[i]);
+    copy.querySelector('.calc-btn').click();
+    const result = copy.querySelector('.result');
+    result.removeAttribute('data-result');
+    result.classList.add('sample-preview');
+    card.querySelector('.result').replaceWith(result);
+    return true;
+  }
+  grid.addEventListener('click', e => {
+    if (e.target.matches('.calc-btn') && showExample(e.target.closest('.case'))) {
+      e.stopPropagation();
+    }
+  }, true);
+  function fillSample(card) {
+    const values = samples[card.closest('.cases').dataset.panel];
+    const fields = [...card.querySelectorAll('input[data-field]')];
+    if (fields.some(field => field.value && field.value !== field.defaultValue) &&
+        !confirm('이 항목의 입력값을 샘플로 바꿀까요?')) return false;
+    fields.forEach((field,i) => field.value = values[i]);
+    fields[0].dispatchEvent(new Event('input', {bubbles:true}));
+    return true;
+  }
+  grid.addEventListener('click', e => {
+    if (e.target.matches('.fill-example')) fillSample(e.target.closest('.case'));
+  });
+  grid.addEventListener('input', e => {
+    const card = e.target.closest('.case');
+    if (!card) return;
+    const result = card.querySelector('.result');
+    result.hidden = true;
+    result.removeAttribute('data-result');
+    result.classList.remove('sample-preview');
+    recalcGlobalTotals();
+  });
+  document.getElementById('financeSearch').oninput = e => {
+    const query = e.target.value.toLowerCase().replace(/\s/g,'');
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.hidden = !item.textContent.toLowerCase().replace(/\s/g,'').includes(query);
+    });
+    document.querySelectorAll('.menu-group-title').forEach(group => {
+      let item = group.nextElementSibling;
+      while (item?.matches('.menu-item[hidden]')) item = item.nextElementSibling;
+      group.hidden = !item?.matches('.menu-item');
+    });
+  };
+  // 체크박스 → 패널 show/hide + 수량 동기화
+  document.querySelectorAll('.sidebar input[type="checkbox"]').forEach(function (cb) {
+    cb.addEventListener('change', function () {
+      var panelId = this.getAttribute('data-target');
+      var panel = document.getElementById(panelId);
+      if (!panel) return;
+
+      var qtyInput = document.querySelector(
+        '.sidebar .menu-qty[data-target="' + panelId + '"]'
+      );
+
+      if (this.checked) {
+        panel.style.display = 'block';
+        if (qtyInput && (!qtyInput.value || qtyInput.value === '0')) {
+          qtyInput.value = 1;
+        }
+        if (qtyInput) {
+          var q = parseFloat(qtyInput.value);
+          if (!isFinite(q) || q <= 0) q = 1;
+          syncPanelCases(panelId, q);
+        }
+      } else {
+        panel.style.display = 'none';
+        if (qtyInput) {
+          qtyInput.value = 0;
+        }
+        syncPanelCases(panelId, 0);
+      }
+    });
+  });
+
+  // 수량 인풋 → 체크박스/패널/케이스 개수 제어
+  document.querySelectorAll('.sidebar .menu-qty').forEach(function (input) {
+    input.addEventListener('input', function () {
+      var panelId = this.getAttribute('data-target');
+      var panel = document.getElementById(panelId);
+      if (!panel) return;
+
+      var cb = document.querySelector(
+        '.sidebar input[type="checkbox"][data-target="' + panelId + '"]'
+      );
+
+      var qty = parseFloat(this.value);
+      if (!isFinite(qty) || qty <= 0) {
+        qty = 0;
+        panel.style.display = 'none';
+        if (cb) cb.checked = false;
+      } else {
+        panel.style.display = 'block';
+        if (cb) cb.checked = true;
+      }
+
+      syncPanelCases(panelId, qty);
+    });
+  });
+
+  // 케이스(개선안) 개수 동기화
+  function syncPanelCases(panelId, qty) {
+    queueMicrotask(recalcGlobalTotals);
+    var panel = document.getElementById(panelId);
+    if (!panel) return;
+    var wrap = panel.querySelector('.cases');
+    if (!wrap) return;
+
+    qty = Math.floor(qty);
+    if (qty < 0) qty = 0;
+
+    var cases = wrap.querySelectorAll('.case');
+    if (cases.length === 0) return;
+
+    var base = cases[0];
+
+    // 0 이하면 첫 케이스만 남기고 숨기기용으로 둠
+    if (qty <= 0) {
+      const preview = base.querySelector('.sample-preview');
+      if (preview) preview.hidden = true;
+      for (var i = cases.length - 1; i >= 1; i--) {
+        wrap.removeChild(cases[i]);
+      }
+      return;
+    }
+
+    // 최소 1개
+    if (qty === 1) {
+      for (var j = cases.length - 1; j >= 1; j--) {
+        wrap.removeChild(cases[j]);
+      }
+      return;
+    }
+
+    // 2개 이상일 때
+    if (qty > cases.length) {
+      for (var k = cases.length + 1; k <= qty; k++) {
+        var clone = base.cloneNode(true);
+        clone.querySelector('.result').hidden = true;
+        clone.querySelector('.result')?.removeAttribute('data-result');
+        // 입력값 초기화
+        clone.querySelectorAll('input').forEach(function (inp) {
+          inp.value = '';
+        });
+        // 결과 초기화
+        clone.querySelectorAll('.base, .substitute, .value').forEach(function (span) {
+          span.textContent = '';
+        });
+        var imp = clone.querySelector('.improve');
+        if (imp) imp.textContent = '';
+        var g = clone.querySelector('.result-graph');
+        if (g) {
+          g.style.display = 'none';
+          g.querySelectorAll('.bar-fill').forEach(function (b) { b.style.width = '0%'; });
+          g.querySelectorAll('.bar-value').forEach(function (v) { v.textContent = ''; });
+        }
+        wrap.appendChild(clone);
+      }
+    } else if (qty < cases.length) {
+      for (var m = cases.length - 1; m >= qty; m--) {
+        wrap.removeChild(cases[m]);
+      }
+    }
+  }
+
+  // 숫자 포맷
+  function fmt(num) {
+    if (!isFinite(num)) return '-';
+    return num.toLocaleString('ko-KR', { maximumFractionDigits: 0 }) + ' 원';
+  }
+    
+    function fmtNumber(num, digits) {
+  if (!isFinite(num)) return '-';
+  var options = {};
+  if (typeof digits === 'number') {
+    options.minimumFractionDigits = digits;
+    options.maximumFractionDigits = digits;
+  } else {
+    options.maximumFractionDigits = 2;
+  }
+  return num.toLocaleString('ko-KR', options);
+}
+
+
+  // 케이스 내부에서 숫자 값 가져오기
+  function getNumIn(root, fieldId) {
+    var el = root.querySelector('[data-field="' + fieldId + '"]');
+    if (!el) return NaN;
+    var v = parseFloat(el.value);
+    return isNaN(v) ? NaN : v;
+  }
+
+  // 결과 박스 세팅 (기본 수식, 대입 수식, 그래프, 개선율, 결과)
+  function setResultIn(root, baseStr, subStr, val) {
+    var box = root.querySelector('.result');
+    if (!box) return;
+    box.classList.remove('sample-preview');
+    box.hidden = false;
+
+    // 기본 수식 / 대입 수식 / 결과
+    box.querySelector('.base').textContent = baseStr;
+    box.querySelector('.substitute').textContent = subStr;
+    box.querySelector('.value').textContent = isFinite(val) ? fmt(val) : '-';
+	box.setAttribute('data-result', isFinite(val) ? val : '');
+    if (root.isConnected) {
+      updateGlobalSummary();
+      recalcGlobalTotals();
+    }
+    var resultRow = null;
+    box.querySelectorAll('div').forEach(function (row) {
+      if (row.querySelector('.value')) resultRow = row;
+    });
+
+    // 개선율 라인(개선전후 개선율) 준비
+    var improveRow = box.querySelector('.improve-row');
+    if (!improveRow) {
+      improveRow = document.createElement('div');
+      improveRow.className = 'improve-row';
+      var label = document.createElement('span');
+      label.className = 'result-label';
+      label.textContent = '개선율:';
+      var impSpan = document.createElement('span');
+      impSpan.className = 'improve';
+      impSpan.style.marginLeft = '4px';
+      improveRow.appendChild(label);
+      improveRow.appendChild(document.createTextNode(' '));
+      improveRow.appendChild(impSpan);
+
+      if (resultRow) {
+        box.insertBefore(improveRow, resultRow);
+      } else {
+        box.appendChild(improveRow);
+      }
+    }
+    var impSpan = box.querySelector('.improve');
+    if (impSpan) impSpan.textContent = '';
+
+    // before/after 인풋 찾기
+    var beforeInput = root.querySelector('input[data-field*="before"]');
+    var afterInput  = root.querySelector('input[data-field*="after"]');
+
+    var before = NaN, after = NaN;
+    if (beforeInput && afterInput) {
+      before = parseFloat(beforeInput.value);
+      after  = parseFloat(afterInput.value);
+    }
+
+    // 개선율 계산 (before 값이 0 이거나 결과가 NaN이면 표시 안 함)
+    if (
+      isFinite(val) &&
+      isFinite(before) &&
+      isFinite(after) &&
+      before !== 0 &&
+      impSpan
+    ) {
+      var diff = after - before;
+      var absPct = Math.abs(diff / before * 100);
+      var dir = diff < 0 ? '감소 ' : '증가 ';
+      var text =
+        dir + absPct.toFixed(2) + '% (전: ' + before.toLocaleString('ko-KR') + ', 후: ' + after.toLocaleString('ko-KR') + ')';
+      impSpan.textContent = text;
+    }
+
+    // 그래프 라인 준비
+    var showGraph =
+      isFinite(val) &&
+      isFinite(before) &&
+      isFinite(after) &&
+      (before !== 0 || after !== 0);
+
+    var graphRow = box.querySelector('.result-graph');
+    if (showGraph) {
+      if (!graphRow) {
+        graphRow = document.createElement('div');
+        graphRow.className = 'result-graph';
+        graphRow.innerHTML =
+          '<div class="result-graph-title">그래프 (전/후 비교)</div>' +
+          '<div class="result-graph-bars">' +
+            '<div class="result-graph-bar before">' +
+              '<span class="bar-caption">전</span>' +
+              '<div class="bar-track"><div class="bar-fill before-fill"></div></div>' +
+              '<span class="bar-value before-val"></span>' +
+            '</div>' +
+            '<div class="result-graph-bar after">' +
+              '<span class="bar-caption">후</span>' +
+              '<div class="bar-track"><div class="bar-fill after-fill"></div></div>' +
+              '<span class="bar-value after-val"></span>' +
+            '</div>' +
+          '</div>';
+
+        // 그래프는 개선율 라인 바로 위에 위치
+        if (improveRow) {
+          box.insertBefore(graphRow, improveRow);
+        } else if (resultRow) {
+          box.insertBefore(graphRow, resultRow);
+        } else {
+          box.appendChild(graphRow);
+        }
+      }
+
+      var maxVal = Math.max(Math.abs(before), Math.abs(after));
+      if (!maxVal || !isFinite(maxVal)) maxVal = 1;
+
+      var beforePct = Math.abs(before) / maxVal * 100;
+      var afterPct  = Math.abs(after) / maxVal * 100;
+
+      var beforeFill = graphRow.querySelector('.before-fill');
+      var afterFill  = graphRow.querySelector('.after-fill');
+      var beforeValSpan = graphRow.querySelector('.before-val');
+      var afterValSpan  = graphRow.querySelector('.after-val');
+
+      if (beforeFill) beforeFill.style.width = beforePct + '%';
+      if (afterFill) afterFill.style.width   = afterPct + '%';
+      if (beforeValSpan) beforeValSpan.textContent = before.toLocaleString('ko-KR');
+      if (afterValSpan)  afterValSpan.textContent  = after.toLocaleString('ko-KR');
+
+      graphRow.style.display = 'block';
+    } else {
+      if (graphRow) {
+        graphRow.style.display = 'none';
+      }
+    }
+  }
+    
+    const panelGroupMap = {
+        invDays: 'invTotal',
+        invAmt: 'invTotal',
+        tat: 'invTotal',
+        
+        occRate: 'scrapTotal',
+        occQty: 'scrapTotal',
+        scrapRate: 'scrapTotal',
+  scrapQty: 'scrapTotal',
+  waferLossRate: 'scrapTotal',
+  waferLossQty: 'scrapTotal',
+  yieldStab: 'scrapTotal',
+  yieldRamp: 'scrapTotal',
+  reworkRate: 'scrapTotal',
+
+  stdUp: 'materialTotal',
+  stdDown: 'materialTotal',
+  usageEqp: 'materialTotal',
+  usageTotal: 'materialTotal',
+  unitEqp: 'materialTotal',
+  unitDown: 'materialTotal',
+  costSave: 'materialTotal',
+
+  timeSave: 'laborTotal',
+        periodSave: 'laborTotal',
+  headSave: 'laborTotal',
+
+  planSave: 'devTotal',
+        investEff: 'devTotal',
+  devCost: 'devTotal',
+  devTime: 'devTotal',
+
+  stdTime: 'prodTotal',
+  eqpProd: 'prodTotal',
+  downLoss: 'prodTotal',
+  rundown: 'prodTotal',
+  areaProd: 'prodTotal',
+};
+
+  // 같은 합계에 속한 항목은 목록, 요약과 계산 카드에서 같은 색을 사용한다.
+  for (const [name, group] of Object.entries(panelGroupMap)) {
+    const panel = document.getElementById(`panel-${name}`);
+    const item = document.querySelector(`.menu-item input[data-target="panel-${name}"]`).closest('.menu-item');
+    panel.dataset.group = item.dataset.group = group;
+    document.getElementById(`${group}-value`).closest('.summary-item').dataset.group = group;
+  }
+  document.querySelectorAll('.menu-group-title').forEach(title => {
+    title.dataset.group = title.nextElementSibling.dataset.group;
+  });
+    
+	function updateGlobalSummary() {
+  const bar = document.getElementById('global-summary');
+  if (!bar) return;
+
+  let total = 0;
+  let count = 0;
+
+  document.querySelectorAll('.formula-panel .result').forEach(box => {
+    const v = parseFloat(box.getAttribute('data-result'));
+    if (isFinite(v)) {
+      total += v;
+      count++;
+    }
+  });
+
+  const countSpan = bar.querySelector('.summary-count');
+  const totalSpan = bar.querySelector('.summary-total');
+
+  if (countSpan) countSpan.textContent = count;
+  if (totalSpan) {
+    totalSpan.textContent = total
+      ? total.toLocaleString('ko-KR', { maximumFractionDigits: 0 })
+      : '0';
+  }
+}
+
+    
+function recalcGlobalTotals() {
+  const totals = {
+    invTotal: 0,
+    scrapTotal: 0,
+    materialTotal: 0,
+    laborTotal: 0,
+    devTotal: 0,
+    prodTotal: 0
+  };
+
+  document.querySelectorAll('[data-panel]').forEach(panelEl => {
+    if (panelEl.closest('.formula-panel')?.style.display !== 'block') return;
+    const panelName = panelEl.getAttribute('data-panel');
+    const group = panelGroupMap[panelName];
+    if (!group) return;
+
+    // result 값 찾기 (각 케이스 결과값)
+    panelEl.querySelectorAll('.result').forEach(resultBox => {
+      const val = parseFloat(resultBox.getAttribute('data-result'));
+      if (isFinite(val)) totals[group] += val;
+    });
+  });
+
+  // 결과 출력
+  Object.entries(totals).forEach(([key, val]) => {
+    const el = document.getElementById(`${key}-value`);
+    if (!el) return;
+    if (!val || isNaN(val)) {
+      el.textContent = '-';
+      el.style.opacity = 0.6;
+    } else {
+      el.textContent = Math.round(val).toLocaleString('ko-KR') + ' 원';
+      el.style.opacity = 1;
+    }
+  });
+}
+
+  function hasNaN(arr) {
+    return arr.some(function (v) { return !isFinite(v); });
+  }
+
+  // 1) 재고일수 단축
+  function calcInvDays(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'invDays-before');
+    var after  = getNumIn(root, 'invDays-after');
+    var monthly = getNumIn(root, 'invDays-monthly');
+    var rate   = getNumIn(root, 'invDays-rate');
+    var base = '((개선 전 재고일수 / 개선 후 재고일수) - 1) × 월재고비용 × (이자율 / 100)';
+    if (hasNaN([before, after, monthly, rate]) || after === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((before / after) - 1) * monthly * (rate / 100);
+    var sub = '((' + before + ' / ' + after + ') - 1) × ' + monthly + ' × (' + rate + ' / 100)';
+    setResultIn(root, base, sub, val);
+  }
+
+  // 2) 재고금액 감소
+  function calcInvAmt(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'invAmt-before');
+    var after  = getNumIn(root, 'invAmt-after');
+    var rate   = getNumIn(root, 'invAmt-rate');
+    var base = '(개선 전 월재고비용 - 개선 후 월재고비용) × (이자율 / 100)';
+    if (hasNaN([before, after, rate])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * (rate / 100);
+    var sub = '(' + before + ' - ' + after + ') × (' + rate + ' / 100)';
+    setResultIn(root, base, sub, val);
+  }
+
+  // 3) TAT 단축
+  function calcTat(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'tat-before');
+    var after  = getNumIn(root, 'tat-after');
+    var monthly = getNumIn(root, 'tat-monthly');
+    var rate   = getNumIn(root, 'tat-rate');
+    var base = '((개선 전TAT / 개선 후TAT) - 1) × 월재공비용 × (이자율 / 100)';
+    if (hasNaN([before, after, monthly, rate]) || after === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((before / after) - 1) * monthly * (rate / 100);
+    var sub = '((' + before + ' / ' + after + ') - 1) × ' + monthly + ' × (' + rate + ' / 100)';
+    setResultIn(root, base, sub, val);
+  }
+
+  // 4) 발생률 감소 (%)
+  function calcOccRate(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var beforeRate = getNumIn(root, 'occRate-beforeRate');
+    var afterRate  = getNumIn(root, 'occRate-afterRate');
+    var qty        = getNumIn(root, 'occRate-qty');
+    var unit       = getNumIn(root, 'occRate-unit');
+    var base = '((개선 전 발생률 / 개선 후발생률) - 1) × 발생량 × 처리단가';
+    if (hasNaN([beforeRate, afterRate, qty, unit]) || afterRate === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((beforeRate / afterRate) - 1) * qty * unit;
+    var sub = '((' + beforeRate + ' / ' + afterRate + ') - 1) × ' + qty + ' × ' + unit;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 5) 발생량 감소 (수량 기준)
+  function calcOccQty(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'occQty-before');
+    var after  = getNumIn(root, 'occQty-after');
+    var unit   = getNumIn(root, 'occQty-unit');
+    var base = '(개선 전발생량 - 개선 후발생량) × 처리단가';
+    if (hasNaN([before, after, unit])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * unit;
+    var sub = '(' + before + ' - ' + after + ') × ' + unit;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 6) 사용기준 증가
+  function calcStdUp(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'stdUp-before');
+    var after  = getNumIn(root, 'stdUp-after');
+    var qty    = getNumIn(root, 'stdUp-qty');
+    var price  = getNumIn(root, 'stdUp-price');
+    var base = '((개선 후사용기준 / 개선 전사용기준) - 1) × 사용량 × 단가';
+    if (hasNaN([before, after, qty, price]) || before === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((after / before) - 1) * qty * price;
+    var sub = '((' + after + ' / ' + before + ') - 1) × ' + qty + ' × ' + price;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 7) 사용기준 감소
+  function calcStdDown(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'stdDown-before');
+    var after  = getNumIn(root, 'stdDown-after');
+    var qty    = getNumIn(root, 'stdDown-qty');
+    var price  = getNumIn(root, 'stdDown-price');
+    var base = '사용기준감소 = (1 - (개선 후사용기준 / 개선 전사용기준)) × 사용량 × 단가';
+    if (hasNaN([before, after, qty, price]) || before === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (1 - (after / before)) * qty * price;
+    var sub = '(1 - (' + after + ' / ' + before + ')) × ' + qty + ' × ' + price;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 8) 전체사용량 감소 (설비대수)
+  function calcUsageEqp(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'usageEqp-before');
+    var after  = getNumIn(root, 'usageEqp-after');
+    var price  = getNumIn(root, 'usageEqp-price');
+    var eqp    = getNumIn(root, 'usageEqp-eqp');
+    var base = '(개선 전 대당사용량 - 개선 후 대당사용량) × 단가 × 설비대수';
+    if (hasNaN([before, after, price, eqp])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * price * eqp;
+    var sub = '(' + before + ' - ' + after + ') × ' + price + ' × ' + eqp;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 9) 전체사용량 감소 (cc)
+  function calcUsageTotal(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'usageTotal-before');
+    var after  = getNumIn(root, 'usageTotal-after');
+    var price  = getNumIn(root, 'usageTotal-price');
+    var base = '(개선 전사용량 - 개선 후사용량) × 단가';
+    if (hasNaN([before, after, price])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * price;
+    var sub = '(' + before + ' - ' + after + ') × ' + price;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 10) 단가 감축 (설비대수)
+  function calcUnitEqp(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'unitEqp-before');
+    var after  = getNumIn(root, 'unitEqp-after');
+    var usage  = getNumIn(root, 'unitEqp-usage');
+    var eqp    = getNumIn(root, 'unitEqp-eqp');
+    var base = '(개선 전단가 - 개선 후단가) × 대당 사용량 × 설비대수';
+    if (hasNaN([before, after, usage, eqp])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * usage * eqp;
+    var sub = '(' + before + ' - ' + after + ') × ' + usage + ' × ' + eqp;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 11) 단가 감축 (cc)
+  function calcUnitDown(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'unitDown-before');
+    var after  = getNumIn(root, 'unitDown-after');
+    var qty    = getNumIn(root, 'unitDown-qty');
+    var base = '(개선 전단가 - 개선 후단가) × 사용량';
+    if (hasNaN([before, after, qty])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * qty;
+    var sub = '(' + before + ' - ' + after + ') × ' + qty;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 12) 비용 절감 (기계료/수선비/재료비)
+  function calcCostSave(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'costSave-before');
+    var after  = getNumIn(root, 'costSave-after');
+    var qty    = getNumIn(root, 'costSave-qty');
+    var base = '(개선 전단가 - 개선 후단가) × 수량';
+    if (hasNaN([before, after, qty])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * qty;
+    var sub = '(' + before + ' - ' + after + ') × ' + qty;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 13) 업무시간 단축
+  function calcTimeSave(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'timeSave-before');
+    var after  = getNumIn(root, 'timeSave-after');
+    var count  = getNumIn(root, 'timeSave-count');
+    var wage   = getNumIn(root, 'timeSave-wage');
+    var total  = getNumIn(root, 'timeSave-total');
+    var head   = getNumIn(root, 'timeSave-head');
+    var months = getNumIn(root, 'timeSave-months');
+    var base = '(개선 전 회당업무시간 - 개선 후 회당업무시간) × 작업횟수 × (임금 / 총업무시간) × 인원수 × 개월';
+    if (hasNaN([before, after, count, wage, total, head, months]) || total === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * count * (wage / total) * head * months;
+    var sub = '(' + before + ' - ' + after + ') × ' + count +
+      ' × (' + wage + ' / ' + total + ') × ' + head + ' × ' + months;
+    setResultIn(root, base, sub, val);
+  }
+
+    // 기간 단축
+// ((개선 전 업무시간 / 2080) - (개선 후 업무시간 / 2080)) × 연봉 × 인원
+function calcPeriodSave(btn) {
+  var root = btn.closest('.case') || btn.closest('.formula-panel');
+
+  var beforeH = getNumIn(root, 'period-before');  // 개선 전 업무시간
+  var afterH  = getNumIn(root, 'period-after');   // 개선 후 업무시간
+  var salary  = getNumIn(root, 'period-salary');       // 연봉
+  var heads   = getNumIn(root, 'period-head');    // 인원
+
+  var base = '((개선 전 업무시간 / 2080) - (개선 후 업무시간 / 2080)) × 연봉 × 인원';
+
+  if (hasNaN([beforeH, afterH, salary, heads])) {
+    setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+    return;
+  }
+
+  var val = ((beforeH / 2080) - (afterH / 2080)) * salary * heads;
+
+  var sub = '((' + beforeH + ' / 2080) - (' +
+            afterH + ' / 2080)) × ' +
+            salary + ' × ' + heads;
+
+  setResultIn(root, base, sub, val, {
+    before: beforeH,
+    after:  afterH,
+    unit:   '시간'
+  });
+
+}
+
+    
+  // 14) 인원 단축
+  function calcHeadSave(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'headSave-before');
+    var after  = getNumIn(root, 'headSave-after');
+    var wage   = getNumIn(root, 'headSave-wage');
+    var base = '(개선 전작업인원수 - 개선 후작업인원수) × 임금';
+    if (hasNaN([before, after, wage])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * wage;
+    var sub = '(' + before + ' - ' + after + ') × ' + wage;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 15) 경영계획/투자품의 비용
+  function calcPlanSave(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var plan   = getNumIn(root, 'planSave-plan');
+    var actual = getNumIn(root, 'planSave-actual');
+    var base = '비용차 = 계획비용 - 실적비용';
+    if (hasNaN([plan, actual])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = plan - actual;
+    var sub = plan + ' - ' + actual;
+    setResultIn(root, base, sub, val);
+  }
+
+    //  설비 투자 효율화
+// ((개선 전 투자금액 - 개선 후 투자금액) / 개선 전 감가상각 연수)
+// × (기여도 + 이자율) × 설비 대수
+function calcInvestEff(btn) {
+  var root      = btn.closest('.case') || btn.closest('.formula-panel');
+    var beforeAmt = getNumIn(root, 'invest-beforeAmt');   // 개선 전 투자금액
+  var afterAmt  = getNumIn(root, 'invest-afterAmt');    // 개선 후 투자금액
+  var deprYears = getNumIn(root, 'invest-deprYears');   // 개선 전 감가상각 연수
+  var contrib   = getNumIn(root, 'invest-contrib');     // 기여도 (%)
+  var rate      = getNumIn(root, 'invest-rate');        // 이자율 (%)
+  var eqpCount  = getNumIn(root, 'invest-eqpCount');    // 설비 대수
+  var base = '((개선 전 투자금액 - 개선 후 투자금액) / 개선 전 감가상각 연수) × (기여도 + 이자율) × 설비 대수';
+  if (hasNaN([beforeAmt, afterAmt, deprYears, contrib, rate, eqpCount])) {
+    setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+    return;
+  }
+  var val    = ((beforeAmt-afterAmt)/deprYears)*((contrib+rate)/100)*eqpCount;
+  var sub = '((' + beforeAmt + ' - ' + afterAmt + ') / ' +
+            deprYears + ') × (' + contrib + '% + ' +
+            rate + '%) × ' + eqpCount;
+  setResultIn(root, base, sub, val, {
+    before: beforeAmt,
+    after:  afterAmt,
+    unit:   '원'
+  });
+
+}
+
+    
+  // 16) 개발비용 감소
+  function calcDevCost(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'devCost-before');
+    var after  = getNumIn(root, 'devCost-after');
+    var count  = getNumIn(root, 'devCost-count');
+    var base = '(개선 전개발비용 - 개선 후개발비용) × 개발건수';
+    if (hasNaN([before, after, count])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * count;
+    var sub = '(' + before + ' - ' + after + ') × ' + count;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 17) 개발기간 단축
+  function calcDevTime(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'devTime-before');
+    var after  = getNumIn(root, 'devTime-after');
+    var cost   = getNumIn(root, 'devTime-cost');
+    var count  = getNumIn(root, 'devTime-count');
+    var base = '((개선 전 개발기간 / 개선 후 개발기간) - 1) × 개발비용 × 개발건수';
+    if (hasNaN([before, after, cost, count]) || after === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((before / after) - 1) * cost * count;
+    var sub = '((' + before + ' / ' + after + ') - 1) × ' + cost + ' × ' + count;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 18) 수율 향상 (안정화)
+  function calcYieldStab(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before  = getNumIn(root, 'yieldStab-before');
+    var after   = getNumIn(root, 'yieldStab-after');
+    var chips   = getNumIn(root, 'yieldStab-chips');
+    var monthly = getNumIn(root, 'yieldStab-monthly');
+    var price   = getNumIn(root, 'yieldStab-price');
+    var fx      = getNumIn(root, 'yieldStab-fx');
+    var contrib = getNumIn(root, 'yieldStab-contrib');
+    var months  = getNumIn(root, 'yieldStab-months');
+    var base = '(1 - (개선 전수율 / 개선 후수율)) × 전체Chip수량 × 생산량(월) × (판가/2) × 환율 × 기여도 × 개월';
+    if (hasNaN([before, after, chips, monthly, price, fx, contrib, months]) || after === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (1 - (before / after)) * chips * monthly * (price / 2) * fx * contrib * months;
+    var sub = '(1 - (' + before + ' / ' + after + ')) × ' + chips + ' × ' + monthly +
+      ' × (' + price + ' / 2) × ' + fx + ' × ' + contrib + ' × ' + months;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 19) 수율 향상 (램프업)
+  function calcYieldRamp(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var improv = getNumIn(root, 'yieldRamp-improv');
+    var chips  = getNumIn(root, 'yieldRamp-chips');
+    var monthly= getNumIn(root, 'yieldRamp-monthly');
+    var price  = getNumIn(root, 'yieldRamp-price');
+    var fx     = getNumIn(root, 'yieldRamp-fx');
+    var months = getNumIn(root, 'yieldRamp-months');
+    var base = '개선시점수율향상분 × Chip수량 × 생산량(월) × (칩판가/2) × 환율 × 개월';
+    if (hasNaN([improv, chips, monthly, price, fx, months])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = improv * chips * monthly * (price / 2) * fx * months;
+    var sub = improv + ' × ' + chips + ' × ' + monthly +
+      ' × (' + price + ' / 2) × ' + fx + ' × ' + months;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 20) 스크랩 발생률 감소
+  function calcScrapRate(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var beforeRate = getNumIn(root, 'scrapRate-beforeRate');
+    var afterRate  = getNumIn(root, 'scrapRate-afterRate');
+    var qtyAfter   = getNumIn(root, 'scrapRate-qtyAfter');
+    var cost       = getNumIn(root, 'scrapRate-cost');
+    var fx         = getNumIn(root, 'scrapRate-fx');
+    var contrib    = getNumIn(root, 'scrapRate-contrib');
+    var base = '((개선 전스크랩률 / 개선 후스크랩률) - 1) × 개선 후 스크랩양 × 웨이퍼원가 × 환율 × 기여도 × 12';
+    if (hasNaN([beforeRate, afterRate, qtyAfter, cost, fx, contrib]) || afterRate === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((beforeRate / afterRate) - 1) * qtyAfter * cost * fx * contrib * 12;
+    var sub = '((' + beforeRate + ' / ' + afterRate + ') - 1) × ' + qtyAfter +
+      ' × ' + cost + ' × ' + fx + ' × ' + contrib + ' × 12';
+    setResultIn(root, base, sub, val,{
+        before: beforeRate,
+        after: afterRate,
+        unit: '%'
+    });
+  }
+
+  // 21) 스크랩 발생량 감소
+  function calcScrapQty(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'scrapQty-before');
+    var after  = getNumIn(root, 'scrapQty-after');
+    var cost   = getNumIn(root, 'scrapQty-cost');
+    var fx     = getNumIn(root, 'scrapQty-fx');
+    var contrib= getNumIn(root, 'scrapQty-contrib');
+    var base = '(개선 전스크랩량 - 개선 후스크랩량) × 웨이퍼원가 × 환율 × 기여도 × 12';
+    if (hasNaN([before, after, cost, fx, contrib])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * cost * fx * contrib * 12;
+    var sub = '(' + before + ' - ' + after + ') × ' + cost +
+      ' × ' + fx + ' × ' + contrib + ' × 12';
+    setResultIn(root, base, sub, val);
+  }
+
+  // 22) 리웍 발생률 감소
+  function calcReworkRate(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var beforeRate = getNumIn(root, 'reworkRate-beforeRate');
+    var afterRate  = getNumIn(root, 'reworkRate-afterRate');
+    var monthly    = getNumIn(root, 'reworkRate-monthly');
+    var capacity   = getNumIn(root, 'reworkRate-capacity');
+    var eqp        = getNumIn(root, 'reworkRate-eqp');
+    var price      = getNumIn(root, 'reworkRate-price');
+    var base = '(((개선 전 리웍률 / 개선 후 리웍률) - 1) × 개선 후 월리웍량 / 생산CAPA) × 개선설비대수 × (설비대당가격 / 5)';
+    if (hasNaN([beforeRate, afterRate, monthly, capacity, eqp, price]) ||
+        afterRate === 0 || capacity === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((beforeRate / afterRate) - 1) * (monthly / capacity) * eqp * (price / 5);
+    var sub = '((' + beforeRate + ' / ' + afterRate + ') - 1) × (' + monthly +
+      ' / ' + capacity + ') × ' + eqp + ' × (' + price + ' / 5)';
+    setResultIn(root, base, sub, val);
+  }
+
+  // 23) ST 감소
+  function calcStdTime(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before  = getNumIn(root, 'stdTime-before');
+    var after   = getNumIn(root, 'stdTime-after');
+    var util    = getNumIn(root, 'stdTime-util');
+    var eqp     = getNumIn(root, 'stdTime-eqp');
+    var price   = getNumIn(root, 'stdTime-price');
+    var contrib = getNumIn(root, 'stdTime-contrib');
+    var base = '((개선 전ST / 개선 후ST) - 1) × 설비점유율 × 설비대수 × (설비가격 / 5) × 기여도';
+    if (hasNaN([before, after, util, eqp, price, contrib]) || after === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((before / after) - 1) * (util / 100) * eqp * (price / 5) * contrib;
+    var sub = '((' + before + ' / ' + after + ') - 1) × (' + util + ' / 100) × ' +
+      eqp + ' × (' + price + ' / 5) × ' + contrib;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 24) 설비 생산성 향상
+  function calcEqpProd(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before  = getNumIn(root, 'eqpProd-before');
+    var after   = getNumIn(root, 'eqpProd-after');
+    var eqp     = getNumIn(root, 'eqpProd-eqp');
+    var price   = getNumIn(root, 'eqpProd-price');
+    var contrib = getNumIn(root, 'eqpProd-contrib');
+    var base = '((개선 후생산성 / 개선 전생산성) - 1) × 설비대수 × (설비가격 / 5) × 기여도';
+    if (hasNaN([before, after, eqp, price, contrib]) || before === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((after / before) - 1) * eqp * (price / 5) * contrib;
+    var sub = '((' + after + ' / ' + before + ') - 1) × ' + eqp +
+      ' × (' + price + ' / 5) × ' + contrib;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 25) 정지 로스 감소
+  function calcDownLoss(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before  = getNumIn(root, 'downLoss-before');
+    var after   = getNumIn(root, 'downLoss-after');
+    var total   = getNumIn(root, 'downLoss-total');
+    var eqp     = getNumIn(root, 'downLoss-eqp');
+    var price   = getNumIn(root, 'downLoss-price');
+    var contrib = getNumIn(root, 'downLoss-contrib');
+    var base = '((개선 전정지시간 / 총작업시간) - (개선 후정지시간 / 총작업시간)) × 설비대수 × (대당가격 / 5) × 기여도';
+    if (hasNaN([before, after, total, eqp, price, contrib]) || total === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((before / total) - (after / total)) * eqp * (price / 5) * contrib;
+    var sub = '((' + before + ' / ' + total + ') - (' + after + ' / ' + total +
+      ')) × ' + eqp + ' × (' + price + ' / 5) × ' + contrib;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 26) 런다운 감소
+  function calcRundown(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before  = getNumIn(root, 'rundown-before');
+    var after   = getNumIn(root, 'rundown-after');
+    var total   = getNumIn(root, 'rundown-total');
+    var eqp     = getNumIn(root, 'rundown-eqp');
+    var price   = getNumIn(root, 'rundown-price');
+    var contrib = getNumIn(root, 'rundown-contrib');
+    var base = '((개선 전런다운시간 / 총작업시간) - (개선 후런다운시간 / 총작업시간)) × 설비대수 × (대당가격 / 5) × 기여도';
+    if (hasNaN([before, after, total, eqp, price, contrib]) || total === 0) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = ((before / total) - (after / total)) * eqp * (price / 5) * contrib;
+    var sub = '((' + before + ' / ' + total + ') - (' + after + ' / ' + total +
+      ')) × ' + eqp + ' × (' + price + ' / 5) × ' + contrib;
+    setResultIn(root, base, sub, val);
+  }
+
+  // 27) 웨이퍼 로스률
+  function calcWaferLossRate(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var beforeRate = getNumIn(root, 'waferLossRate-beforeRate');
+    var afterRate  = getNumIn(root, 'waferLossRate-afterRate');
+    var qty        = getNumIn(root, 'waferLossRate-qty');
+    var price      = getNumIn(root, 'waferLossRate-price');
+    var fx         = getNumIn(root, 'waferLossRate-fx');
+    var contrib    = getNumIn(root, 'waferLossRate-contrib');
+    var base = '(개선 전 로스율 / 개선 후 로스율) / 100 × 발생량 × (판가/2) × 환율 × 기여도 × 12';
+    if (hasNaN([beforeRate, afterRate, qty, price, fx, contrib]) || !afterRate) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (beforeRate / afterRate) / 100 * qty * (price / 2) * fx * contrib * 12;
+    var sub = '( ' + beforeRate + ' / ' + afterRate + ') / 100 × ' + qty +
+      ' × (' + price + ' / 2) × ' + fx + ' × ' + contrib + ' × 12';
+    setResultIn(root, base, sub, val);
+  }
+
+  // 28) 웨이퍼 로스량
+  function calcWaferLossQty(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var before = getNumIn(root, 'waferLossQty-beforeRate');
+    var after  = getNumIn(root, 'waferLossQty-afterRate');
+    var price  = getNumIn(root, 'waferLossQty-price');
+    var fx     = getNumIn(root, 'waferLossQty-fx');
+    var contrib= getNumIn(root, 'waferLossQty-contrib');
+    var base = '(개선 전 로스량 - 개선 후 로스량) × (웨이퍼판가/2) × 환율 × 기여도 × 12';
+    if (hasNaN([before, after, price, fx, contrib])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (before - after) * (price / 2) * fx * contrib * 12;
+    var sub = '(' + before + ' - ' + after + ') × (' + price +
+      ' / 2) × ' + fx + ' × ' + contrib + ' × 12';
+    setResultIn(root, base, sub, val);
+  }
+
+  // 29) 면적당 생산
+  function calcAreaProd(btn) {
+    var root = btn.closest('.case') || btn.closest('.formula-panel');
+    var beforeArea = getNumIn(root, 'areaProd-beforearea');
+    var afterArea  = getNumIn(root, 'areaProd-afterarea');
+    var cost       = getNumIn(root, 'areaProd-cost');
+
+    var base = '활용완료면적(개선 전 면적 - 개선 후 면적) × 평당건설비용';
+    if (hasNaN([beforeArea, afterArea, cost])) {
+      setResultIn(root, base, '입력값을 모두 입력하세요.', NaN);
+      return;
+    }
+    var val = (beforeArea - afterArea) * cost;
+    var sub = '(' + beforeArea + ' - ' + afterArea + ') × ' + cost;
+    setResultIn(root, base, sub, val);
+  }
+
+</script>
+        <script>
+/* ===== DATA 1/2/3 저장 + 복구 기능 (finance-basic 최종본) ===== */
+(function () {
+  const STORAGE_PREFIX = 'mi-finance-slot-';   // mi-finance-slot-1,2,3 ...
+  const ACTIVE_SLOT_KEY = 'mi-finance-active-slot';
+
+  const TOTAL_FIELDS = [
+    { key: 'invTotal',      elId: 'invTotal-value' },
+    { key: 'scrapTotal',    elId: 'scrapTotal-value' },
+    { key: 'materialTotal', elId: 'materialTotal-value' },
+    { key: 'laborTotal',    elId: 'laborTotal-value' },
+    { key: 'devTotal',      elId: 'devTotal-value' },
+    { key: 'prodTotal',     elId: 'prodTotal-value' }
+  ];
+
+  const GROUP_PANELS = {
+    invTotal:    ['invDays', 'invAmt', 'tat'],
+    scrapTotal:  ['occRate', 'occQty', 'scrapRate', 'scrapQty',
+                  'waferLossRate', 'waferLossQty',
+                  'yieldStab', 'yieldRamp', 'reworkRate'],
+    materialTotal: ['stdUp', 'stdDown', 'usageEqp', 'usageTotal',
+                    'unitEqp', 'unitDown', 'costSave'],
+    laborTotal:    ['timeSave', 'periodSave', 'headSave'],        // 🔵
+    devTotal:      ['planSave', 'devCost', 'devTime', 'investEff'], // 🔵
+    prodTotal:     ['stdTime', 'eqpProd', 'downLoss', 'rundown', 'areaProd']
+  };
+
+  /* 1) 현재 화면의 금액 데이터 수집 */
+  function collectSlotData() {
+    const data = { totals: {}, detail: {}, cases: {} };
+
+    // global-summary 합계
+    TOTAL_FIELDS.forEach(field => {
+      const el = document.getElementById(field.elId);
+      if (!el) { data.totals[field.key] = 0; return; }
+      let raw = (el.textContent || '').trim();
+      raw = raw.replace(/[^\d.-]/g, '');
+      const num = Number(raw);
+      data.totals[field.key] = isFinite(num) ? num : 0;
+    });
+
+    // 그룹/패널별 합계 + 케이스 값
+    Object.keys(GROUP_PANELS).forEach(groupKey => {
+      const panelNames = GROUP_PANELS[groupKey];
+      const groupDetail = {};
+      const groupCases  = {};
+
+      panelNames.forEach(panelName => {
+        const panelNodes = document.querySelectorAll(
+          '[data-panel="' + panelName + '"]'
+        );
+
+        let panelSum = 0;
+        const caseList = [];
+
+        panelNodes.forEach((panelNode, pIdx) => {
+          if (panelNode.closest('.formula-panel')?.style.display !== 'block') return;
+          const resultBoxes = panelNode.querySelectorAll('.result');
+          resultBoxes.forEach((box, cIdx) => {
+            const v = parseFloat(
+              box.getAttribute('data-result') || box.dataset.result || ''
+            );
+            if (!isFinite(v)) return;
+
+            panelSum += v;
+            caseList.push({
+              panel: panelName,
+              panelIndex: pIdx,
+              caseIndex: cIdx,
+              value: v
+            });
+          });
+        });
+
+        groupDetail[panelName] = panelSum;
+        groupCases[panelName]  = caseList;
+      });
+
+      data.detail[groupKey] = groupDetail;
+      data.cases[groupKey]  = groupCases;
+    });
+
+    return data;
+  }
+
+  /* 2) UI 스냅샷 수집 */
+  function collectUIState() {
+    const ui = { panels: [], cases: {} };
+
+    // 사이드바 상태
+    document.querySelectorAll('.sidebar label.menu-item').forEach(label => {
+      const cb = label.querySelector('input[type="checkbox"][data-target]');
+      if (!cb) return;
+
+      const target = cb.getAttribute('data-target');
+      const qtyInput = label.querySelector(
+        '.menu-qty[data-target="' + target + '"]'
+      );
+
+      ui.panels.push({
+        target,
+        checked: cb.checked,
+        qty: qtyInput ? qtyInput.value : ''
+      });
+    });
+
+    // 각 패널의 입력값
+    document.querySelectorAll('.cases[data-panel]').forEach(wrap => {
+      const panelName = wrap.getAttribute('data-panel');
+      const list = [];
+
+      wrap.querySelectorAll('.case').forEach(caseEl => {
+        const fields = {};
+        caseEl.querySelectorAll('input[data-field]').forEach(inp => {
+          const field = inp.getAttribute('data-field');
+          fields[field] = inp.value;
+        });
+        list.push(fields);
+      });
+
+      ui.cases[panelName] = list;
+    });
+
+    return ui;
+  }
+
+  /* 3) 저장된 UI 상태를 화면에 복구 */
+  function restoreUIState(ui) {
+    if (!ui) return;
+
+    // (0) 모든 입력/결과/그래프 초기화
+    document.querySelectorAll('.formula-panel .case').forEach(caseEl => {
+      caseEl.querySelectorAll('input[data-field]').forEach(inp => { inp.value = ''; });
+
+      const box = caseEl.querySelector('.result');
+      if (box) {
+        box.hidden = true;
+        box.classList.remove('sample-preview');
+        const baseSpan = box.querySelector('.base');
+        const subSpan  = box.querySelector('.substitute');
+        const valSpan  = box.querySelector('.value');
+        if (baseSpan) baseSpan.textContent = '';
+        if (subSpan)  subSpan.textContent  = '';
+        if (valSpan)  valSpan.textContent  = '';
+        box.setAttribute('data-result', '');
+      }
+
+      const impSpan = caseEl.querySelector('.improve');
+      if (impSpan) impSpan.textContent = '';
+
+      const g = caseEl.querySelector('.result-graph');
+      if (g) {
+        g.style.display = 'none';
+        g.querySelectorAll('.bar-fill').forEach(b => { b.style.width = '0%'; });
+        g.querySelectorAll('.bar-value').forEach(v => { v.textContent = ''; });
+      }
+    });
+
+    // (1) 사이드바 초기화
+    document
+      .querySelectorAll('.sidebar input[type="checkbox"][data-target]')
+      .forEach(cb => {
+        const panelId = cb.getAttribute('data-target');
+        const panel   = document.getElementById(panelId);
+        const qtyInput = document.querySelector(
+          '.sidebar .menu-qty[data-target="' + panelId + '"]'
+        );
+
+        cb.checked = false;
+        if (qtyInput) qtyInput.value = 0;
+        if (panel) {
+          panel.style.display = 'none';
+          if (typeof syncPanelCases === 'function') {
+            syncPanelCases(panelId, 0);
+          }
+        }
+      });
+
+    // (2) 저장된 사이드 상태 적용
+    if (Array.isArray(ui.panels)) {
+      ui.panels.forEach(p => {
+        const panelId = p.target;
+        const cb = document.querySelector(
+          '.sidebar input[type="checkbox"][data-target="' + panelId + '"]'
+        );
+        const qtyInput = document.querySelector(
+          '.sidebar .menu-qty[data-target="' + panelId + '"]'
+        );
+        const panel = document.getElementById(panelId);
+
+        let qty = parseFloat(p.qty);
+        if (!isFinite(qty) || qty <= 0) qty = 0;
+
+        if (cb) cb.checked = !!p.checked && qty > 0;
+        if (qtyInput) qtyInput.value = qty || 0;
+        if (panel) panel.style.display = (cb && cb.checked && qty > 0) ? 'block' : 'none';
+
+        if (panel && typeof syncPanelCases === 'function') {
+          syncPanelCases(panelId, qty);
+        }
+      });
+    }
+
+    // (3) panel별 입력값 복구
+    if (ui.cases && typeof ui.cases === 'object') {
+      Object.keys(ui.cases).forEach(panelName => {
+        const panelCases = ui.cases[panelName];
+        if (!Array.isArray(panelCases)) return;
+
+        const wrap = document.querySelector('.cases[data-panel="' + panelName + '"]');
+        if (!wrap) return;
+
+        const caseEls = wrap.querySelectorAll('.case');
+        panelCases.forEach((fields, idx) => {
+          const caseEl = caseEls[idx];
+          if (!caseEl || !fields) return;
+
+          Object.keys(fields).forEach(field => {
+            const value = fields[field];
+            const inp = caseEl.querySelector('[data-field="' + field + '"]');
+            if (inp) inp.value = value;
+          });
+        });
+      });
+    }
+
+    // (4) 모든 계산 버튼 눌러서 결과/그래프/합계 복원
+    document.querySelectorAll('.formula-panel .calc-btn').forEach(btn => {
+      if (btn.closest('.formula-panel').style.display === 'block' &&
+          [...btn.closest('.case').querySelectorAll('input[data-field]')].some(field=>field.value!=='')) btn.click();
+    });
+  }
+
+  /* 4) 슬롯 저장 */
+  function saveSlot(slot) {
+    const incomplete = [...document.querySelectorAll('.formula-panel')].find(panel =>
+      panel.style.display === 'block' && [...panel.querySelectorAll('.case')].some(card =>
+        [...card.querySelectorAll('input[data-field]')].some(field=>field.value!=='' || field.validity.badInput) &&
+        !Number.isFinite(parseFloat(card.querySelector('.result').dataset.result))
+      )
+    );
+    if (incomplete) {
+      alert(`${incomplete.querySelector('h2').textContent}의 입력값을 확인하고 계산한 뒤 저장하세요.`);
+      incomplete.scrollIntoView({block:'nearest'});
+      return;
+    }
+    const data = collectSlotData();
+
+    const hasTotals = Object.values(data.totals).some(v => v !== 0);
+    const hasDetail = Object.values(data.detail)
+      .some(groupObj => Object.values(groupObj).some(v => v !== 0));
+    const hasCases = Object.values(data.cases)
+      .some(groupObj => Object.values(groupObj)
+        .some(arr => Array.isArray(arr) && arr.length > 0));
+
+    if (!hasTotals && !hasDetail && !hasCases) {
+      alert('저장할 금액이 없습니다.\n먼저 각 항목의 계산을 실행해 주세요.');
+      return;
+    }
+
+    data.ui = collectUIState();
+
+    localStorage.setItem(STORAGE_PREFIX + slot, JSON.stringify(data));
+    localStorage.setItem(ACTIVE_SLOT_KEY, String(slot));
+    updateDataBadges();
+  }
+
+  /* 5) 슬롯 로드 */
+  function loadSlot(slot) {
+    const raw = localStorage.getItem(STORAGE_PREFIX + slot);
+    if (!raw) {
+      alert('DATA ' + slot + '에 저장된 정보가 없습니다.');
+      return;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      alert('DATA ' + slot + '의 저장 형식이 손상되었습니다.\n현재 화면 상태로 다시 저장해 주세요.');
+      return;
+    }
+
+    if (!parsed.ui) {
+      alert('이 DATA에는 입력 화면 정보가 없어 불러올 수 없습니다. 기존 저장 내용은 유지됩니다.');
+      return;
+    }
+
+    restoreUIState(parsed.ui);
+    localStorage.setItem(ACTIVE_SLOT_KEY, String(slot));
+  }
+
+  /* 6) DATA 버튼 클릭 동작 */
+  function handleDataBadgeClick(slot, evt) {
+    const key = STORAGE_PREFIX + slot;
+    const raw = localStorage.getItem(key);
+
+    if (!raw) {          // 비어있으면 → 저장
+      saveSlot(slot);
+      return;
+    }
+
+    if (evt && evt.shiftKey) {  // Shift + 클릭 → 바로 불러오기
+      loadSlot(slot);
+      return;
+    }
+
+    const dialog = document.getElementById('slotDialog');
+    const description = dialog.querySelector('p');
+    const load = dialog.querySelector('[data-action="load"]');
+    const overwrite = dialog.querySelector('[data-action="overwrite"]');
+    const close = dialog.querySelector('[data-action="close"]');
+    dialog.querySelector('h2').textContent = `DATA ${slot} · 저장된 계산`;
+    description.textContent = '불러오면 현재 입력이 저장된 계산으로 바뀝니다. 덮어쓰면 현재 계산을 이 DATA에 저장합니다.';
+    load.hidden = false;
+    overwrite.textContent = '덮어쓰기';
+    close.onclick = () => dialog.close();
+    load.onclick = () => { dialog.close(); loadSlot(slot); };
+    overwrite.onclick = () => {
+      description.textContent = `DATA ${slot}의 기존 계산을 현재 계산으로 교체합니다. 이전 계산은 복구할 수 없습니다.`;
+      load.hidden = true;
+      close.focus();
+      overwrite.textContent = '덮어쓰기 확정';
+      overwrite.onclick = () => {
+        dialog.close();
+        if (localStorage.getItem(key) !== raw) {
+          alert('저장된 계산이 변경되었습니다. DATA를 다시 선택하세요.');
+          return;
+        }
+        saveSlot(slot);
+      };
+    };
+    dialog.showModal();
+  }
+
+  /* 7) DATA 전체 삭제 */
+  function clearAllSlots() {
+    if (!confirm('DATA 1~3에 저장된 내용을 모두 삭제할까요?')) return;
+
+    for (let i = 1; i <= 3; i++) {
+      localStorage.removeItem(STORAGE_PREFIX + i);
+    }
+    localStorage.removeItem(ACTIVE_SLOT_KEY);
+    updateDataBadges();
+  }
+
+  /* 8) badge 색상 업데이트 */
+  function updateDataBadges() {
+    const badges = document.querySelectorAll('.global-summary .badge-Data');
+    badges.forEach((badge, idx) => {
+      const slot = idx + 1;
+      const saved = !!localStorage.getItem(STORAGE_PREFIX + slot);
+      badge.classList.toggle('saved', saved);
+    });
+  }
+
+  /* 9) 다음 페이지 이동 */
+  
+
+  /* 10) 이벤트 연결 */
+  document.addEventListener('DOMContentLoaded', () => {
+    // DATA 1/2/3
+    const dataBadges = document.querySelectorAll('.global-summary .badge-Data');
+    dataBadges.forEach((badge, idx) => {
+      const slot = idx + 1;
+      badge.addEventListener('click', e => handleDataBadgeClick(slot, e));
+    });
+
+    // 저장리셋
+    const clearBadge = document.querySelector('.global-summary .badge-Clear');
+    if (clearBadge) clearBadge.addEventListener('click', clearAllSlots);
+
+    // 초기화는 HTML 쪽에서 onclick="location.reload()"로 처리 (여기서 안 건드림)
+
+    // 다음
+    
+
+    updateDataBadges();
+  });
+})();
+</script>
+
+  <script>
+    window.addEventListener('message', e => { if (e.data?.theme) document.documentElement.dataset.theme = e.data.theme; });
+  </script>
+</body>
+</html>
