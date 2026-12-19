@@ -533,6 +533,9 @@
     .visiontest .formula-box { font-size:12.5px; line-height:1.75 }
     :root:not([data-theme="dark"]) .visiontest :is(.panel-sub,.small-note,.judge-item .text) { color:#334155 }
     :root:not([data-theme="dark"]) .visiontest .judge-item { background:#ffffff; border-color:#94a3b8 }
+    .visiontest .review-matrix { display:inline-block; padding:12px; border:1px solid var(--mi-border); border-radius:8px; }
+    .review-matrix :is(th,td) { border:1px solid var(--mi-border); padding:6px; text-align:center; }
+    .review-matrix input { width:50px; text-align:center; }
     :root:not([data-theme="dark"]) .visiontest .calc-table td { color:#0f172a }
     :root:not([data-theme="dark"]) .visiontest .formula-box { background:#f8fafc; border-color:#cbd5e1; color:#0f172a }
     .visiontest .judge-item .result { min-width:72px; padding:4px 10px; border:1px solid currentColor; border-radius:999px; text-align:center }
@@ -1049,7 +1052,7 @@
             </table><br><br>
 
 
-            <div style="background:#020617;padding:12px;border-radius:6px;color:#eee;display:inline-block;">
+            <div class="review-matrix">
               <div>
                 <div class="panel-title">정합성 확인</div>
                 <div class="panel-sub">계측은 향후에..</div>
@@ -1058,30 +1061,18 @@
               <table style="border-collapse:collapse;font-size:12px;">
                 <tr>
                   <th></th>
-                  <th style="border:1px solid #444;padding:6px;">리뷰 진성</th>
-                  <th style="border:1px solid #444;padding:6px;">리뷰 가성</th>
+                  <th>리뷰 진성</th>
+                  <th>리뷰 가성</th>
                 </tr>
                 <tr>
-                  <th style="border:1px solid #444;padding:6px;">검출 진성</th>
-                  <td style="border:1px solid #444;">
-                    <input id="cm_tp" value="50"
-                      style="width:50px;background:#0F182A;color:#fff;border:1px solid #555;text-align:center;">
-                  </td>
-                  <td style="border:1px solid #444;">
-                    <input id="cm_fp" value="10"
-                      style="width:50px;background:#0F182A;color:#fff;border:1px solid #555;text-align:center;">
-                  </td>
+                  <th>검출 진성</th>
+                  <td><input id="cm_tp" value="50"></td>
+                  <td><input id="cm_fp" value="10"></td>
                 </tr>
                 <tr>
-                  <th style="border:1px solid #444;padding:6px;">검출 가성</th>
-                  <td style="border:1px solid #444;">
-                    <input id="cm_fn" value="5"
-                      style="width:50px;background:#0F182A;color:#fff;border:1px solid #555;text-align:center;">
-                  </td>
-                  <td style="border:1px solid #444;">
-                    <input id="cm_tn" value="35"
-                      style="width:50px;background:#0F182A;color:#fff;border:1px solid #555;text-align:center;">
-                  </td>
+                  <th>검출 가성</th>
+                  <td><input id="cm_fn" value="5"></td>
+                  <td><input id="cm_tn" value="35"></td>
                 </tr>
               </table>
 
