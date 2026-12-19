@@ -1,20 +1,20 @@
-# NEXUS Desk
+# NexusDesk
 
 사내 업무용 웹앱 배포본입니다.
 
 ## 사용 방법
 
-1. GitHub에서 `Nexus-Desk.exe`를 다운로드해 설치합니다.
+1. GitHub에서 `NexusDesk.exe`를 다운로드해 설치합니다.
    - 서명 전에는 브라우저 경고가 날 수 있습니다.
    - **추가 정보 → 그래도 실행**을 누르면 설치됩니다.
-2. 설치 없이 사용하려면 `Nexus-Desk.zip`을 받아 압축을 푼 뒤 `index.html`을 더블클릭합니다.
+2. 설치 없이 사용하려면 `NexusDesk.zip`을 받아 압축을 푼 뒤 `index.html`을 더블클릭합니다.
    - 파일 전체를 같은 폴더에 두세요.
 3. 온라인 주소에서도 바로 사용할 수 있습니다.
 
 ## 파일
 
-- `Nexus-Desk.exe` : Windows 설치 프로그램
-- `Nexus-Desk.zip` : 설치 없는 오프라인 실행용
+- `NexusDesk.exe` : Windows 설치 프로그램
+- `NexusDesk.zip` : 설치 없는 오프라인 실행용
 
 ## 데이터
 
