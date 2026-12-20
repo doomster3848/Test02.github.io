@@ -95,6 +95,14 @@ body :is(.bad,.btn-clear,.badge-Clear) { color: #be123c; }
 #areaView {display:none}
 #chartMount #areaView {display:flex;gap:3px}
 #chartMount #areaView button {padding:6px 9px;white-space:nowrap}
+#chartMount #areaView {flex-wrap:wrap}
+#areaImages.compare {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:4px}
+#chartMount #areaImages.compare .canvas-wrap {height:clamp(165px,24dvh,330px);min-width:0}
+#areaImages .overlay-canvas {touch-action:none}
+#areaImages.compare .canvas-wrap::after {content:attr(data-channel);position:absolute;top:5px;left:5px;border:1px solid #ffffff70;border-radius:5px;padding:2px 7px;color:white;background:#0f172ada;font:bold 13px system-ui;pointer-events:none}
+#chartMount:has(#moveRoi[aria-pressed=true]) #areaImages .overlay-canvas {cursor:move}
+#multiChannels[aria-pressed=true] {background:#0369a1;color:white}
+#multiChannels[aria-pressed=true]::before {content:'✓ '}
 #chartControls, #blobActions, #filterSource label, #chartChannels { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 #chartControls { grid-column:1/-1; }
 #chartControls select, #filterSource select { width:auto; margin-left:6px; padding:6px 12px; }

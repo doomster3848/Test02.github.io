@@ -935,8 +935,8 @@
             </div>
             <button id="singleView" aria-pressed="false">크게 보기</button><button id="moveRoi" aria-pressed="false">영역 이동</button><span id="metaOriginal" hidden>원본</span>
           </div>
-          <div class="canvas-wrap"><canvas id="cvOriginal" class="view-canvas"></canvas><canvas id="ovOriginal"
-              class="overlay-canvas"></canvas></div>
+          <div id="areaImages"><div class="canvas-wrap"><canvas id="cvOriginal" class="view-canvas"></canvas><canvas id="ovOriginal"
+              class="overlay-canvas"></canvas></div></div>
         </div>
         <div class="viewer-card">
           <div class="viewer-head"><strong id="title1">Hue</strong><span id="meta1">HSV-H</span></div>
@@ -1010,7 +1010,8 @@
         <div id="chartControls">
           <label>그래프 채널 <select id="chartSpace"><option value="rgb">RGB</option><option value="hsv">HSV</option><option value="hsl">HSL</option></select></label>
           <div id="chartChannels" role="group" aria-label="그래프 표시 채널"></div>
-          <span class="helper-text">클릭: 한 채널만 표시 · Shift + 클릭: 채널 추가 또는 제외 · RGB 기준 그래프는 전체 유지</span>
+          <button id="multiChannels" aria-pressed="false">여러 채널 선택</button>
+          <span class="helper-text" id="channelHelp">채널 하나를 누른 뒤 ‘여러 채널 선택’을 켜고 비교할 채널을 더 누르세요. Shift + 클릭도 가능합니다.</span>
         </div>
         <div id="chartSource">
           <div id="chartMount"></div>
@@ -2023,11 +2024,37 @@
       drawFn(ctx, dx, dy, dw, dh);
     }
 
+    const areaImages=document.getElementById('areaImages');
+    // Reuse the viewer's canvases and pointer handlers; return them when leaving AREA.
+    const areaSlots=[refs.view.original,refs.view.p2,refs.view.p3].map(({canvas})=>{
+      const wrap=canvas.parentElement;
+      return {canvas,wrap,home:wrap.parentElement};
+    });
+    function channelNames(){
+      return [...chartSpace.value.toUpperCase()].filter((_,i)=>visibleChannels[i]);
+    }
     function renderOriginal() {
       const graph=!document.getElementById('charts').hidden;
       document.getElementById('viewerLabel').textContent=graph?'AREA':'원본';
-      areaChannel.textContent=`선택 채널 · ${chartSpace.value[imageChannel].toUpperCase()}`;
-      if(graph&&showChannel)return renderImageData(refs.view.original.canvas,createGrayChannelImage(imageChannel));
+      const names=channelNames();
+      areaChannel.textContent=`선택 채널 · ${names.join(' / ')}`;
+      const indices=graph&&showChannel?[0,1,2].filter(i=>visibleChannels[i]):[];
+      areaImages.classList.toggle('compare',indices.length>1);
+      areaSlots.forEach(({wrap,home,canvas},slot)=>{
+        const parent=slot<indices.length?areaImages:home;
+        if(wrap.parentElement!==parent)parent.append(wrap);
+        if(slot<indices.length){
+          wrap.dataset.channel=names[slot];
+          canvas.setAttribute('aria-label',`${names[slot]} 채널 흑백 영상`);
+        }else{
+          delete wrap.dataset.channel;
+          canvas.removeAttribute('aria-label');
+        }
+      });
+      if(indices.length){
+        indices.forEach((index,slot)=>renderImageData(areaSlots[slot].canvas,createGrayChannelImage(index)));
+        return;
+      }
       drawContain(refs.view.original.canvas, (ctx, dx, dy, dw, dh) => { ctx.imageSmoothingEnabled = true; ctx.drawImage(state.img, dx, dy, dw, dh); });
     }
     function renderImageData(canvas, imageData) {
@@ -2082,7 +2109,7 @@
     function applyPanelMode() {
       Object.entries(refs.view).forEach(([k, v]) => {
         const wrap = v.overlay.parentElement;
-        const disabled = state.panelMode === 'source' && k !== 'original';
+        const disabled = state.panelMode === 'source' && k !== 'original' && !areaImages.contains(wrap);
         v.overlay.classList.toggle('disabled', disabled);
         wrap.classList.toggle('inactive', disabled);
       });
@@ -2132,7 +2159,7 @@
     function bindDrag(overlay, panelKey) {
       overlay.addEventListener('pointerdown', e => {
         if (state.measureMode) return;
-        if (state.panelMode === 'source' && panelKey !== 'original') return;
+        if (state.panelMode === 'source' && panelKey !== 'original' && !areaImages.contains(overlay)) return;
         overlay.setPointerCapture(e.pointerId); startDrag(panelKey, e);
       });
       overlay.addEventListener('pointermove', e => moveDrag(panelKey, e));
@@ -2274,7 +2301,7 @@
     function hideReadout(){
       if(!inspected)return;
       if(inspected.region&&!state.dragging){
-        drawOverlay(refs.view.original.overlay);
+        redrawAllOverlays();
         document.getElementById('chartRoi').textContent=inspected.region.label;
       }
       inspected=null;
@@ -2283,7 +2310,6 @@
     document.addEventListener('scroll',hideReadout,true);
     for (const key of ['histRgb','histSpace','profileX','profileY']) {
       const chart=refs.charts[key],axis=key.startsWith('profile')?key.at(-1):null;
-      const overlay=refs.view.original.overlay;
       const text=document.getElementById('chartRoi');
       chart.tabIndex=0;
       chart.setAttribute('aria-label',`${key} · 좌우 방향키로 값 확인`);
@@ -2318,7 +2344,7 @@
         const vertical=axis==='X';
         const x=rx+(vertical ? index : 0), y=ry+(vertical ? 0 : index);
         text.textContent=`${axis} ${vertical?x:y} px · `+series.map(s=>`${s.name} ${Number.isFinite(s.data[index])?s.data[index].toFixed(1):'—'}`).join(' · ');
-        {
+        for(const overlay of areaImages.querySelectorAll('.overlay-canvas')){
           drawOverlay(overlay);
           const rect=getDrawRect(overlay),ctx=overlay.getContext('2d');
           const sx=rect.w/state.imageData.width,sy=rect.h/state.imageData.height;
@@ -2348,21 +2374,33 @@
     const areaOriginal=document.getElementById('areaOriginal');
     const areaChannel=document.getElementById('areaChannel');
     let showChannel=false;
-    let imageChannel=0;
+    const multiChannels=document.getElementById('multiChannels');
+    multiChannels.onclick=()=>{
+      const enabled=multiChannels.getAttribute('aria-pressed')!=='true';
+      multiChannels.setAttribute('aria-pressed',enabled);
+      document.getElementById('channelHelp').textContent=enabled
+        ?'채널을 누르면 추가되거나 빠집니다. 영상은 AREA에서 ‘선택 채널’을 누르면 함께 보입니다.'
+        :'한 번에 한 채널을 선택합니다. 여러 개를 보려면 ‘여러 채널 선택’을 켜세요.';
+      if(enabled)setAreaView(true);
+    };
     let visibleChannels=[true,true,true];
     function setAreaView(channel){
       showChannel=channel;
       areaOriginal.setAttribute('aria-pressed',!channel);
       areaChannel.setAttribute('aria-pressed',channel);
-      if(state.ready)renderOriginal();
+      if(state.ready){
+        renderOriginal();
+        applyPanelMode();
+        redrawAllOverlays();
+      }
     }
     areaOriginal.onclick=()=>setAreaView(false);
     areaChannel.onclick=()=>setAreaView(true);
     function refreshChartSelection(){
       [...chartChannels.children].forEach((el,j)=>el.setAttribute('aria-pressed',j===0?visibleChannels.every(Boolean):visibleChannels[j-1]));
       if(!state.ready)return;
-      if(showChannel)renderOriginal();
-      else areaChannel.textContent=`선택 채널 · ${chartSpace.value[imageChannel].toUpperCase()}`;
+      if(showChannel)setAreaView(true);
+      else areaChannel.textContent=`선택 채널 · ${channelNames().join(' / ')}`;
       drawRoiCharts(extractRoi());
     }
     function syncChartControls() {
@@ -2382,14 +2420,11 @@
         btn.textContent=name;
         btn.setAttribute('aria-pressed',visibleChannels[i]);
         btn.onclick=e=>{
-          if(e.shiftKey){
+          if(e.shiftKey||multiChannels.getAttribute('aria-pressed')==='true'){
             if(visibleChannels[i]&&visibleChannels.filter(Boolean).length===1)return;
             visibleChannels[i]=!visibleChannels[i];
-            if(visibleChannels[i])imageChannel=i;
-            else if(i===imageChannel)imageChannel=visibleChannels.indexOf(true);
           }else{
             visibleChannels=[0,1,2].map(j=>i===j);
-            imageChannel=i;
           }
           refreshChartSelection();
         };
