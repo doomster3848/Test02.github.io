@@ -1170,6 +1170,7 @@
           values: collectFormData()
         };
         localStorage.setItem(slotKey(slot), JSON.stringify(payload));
+        parent.postMessage({type:'nexus-slot',slot},'*');
         updateSaveUi(`슬롯 ${slot} 저장완료`);
         calc();
       } catch (err) {
@@ -1199,7 +1200,12 @@
     }
 
     function clearSlots() {
-      [1, 2, 3].forEach(slot => localStorage.removeItem(slotKey(slot)));
+      [1, 2, 3].forEach(slot => {
+        if(localStorage.getItem(slotKey(slot))!==null){
+          localStorage.removeItem(slotKey(slot));
+          parent.postMessage({type:'nexus-slot',slot,removed:true},'*');
+        }
+      });
       updateSaveUi('저장슬롯 삭제');
     }
 

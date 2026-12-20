@@ -1490,6 +1490,7 @@
 
     function saveConfig(slot) {
       localStorage.setItem(`${STORAGE_PREFIX}${slot}`, JSON.stringify(collectConfig()));
+      parent.postMessage({type:'nexus-slot',slot},'*');
       updateSlotButtons();
     }
 
@@ -1780,7 +1781,10 @@
         if (id !== loadId) return;
         show('색상 채널과 관심 영역 분석 중…');
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        if (id === loadId) initializeImage(img, file.name);
+        if (id === loadId) {
+          initializeImage(img, file.name);
+          if(state.img===img)parent.postMessage({type:'nexus-image',width:img.naturalWidth,height:img.naturalHeight},'*');
+        }
       } catch {
         if (id === loadId) alert('이미지를 읽거나 분석하지 못했습니다. 파일 형식과 크기를 확인하세요.');
       } finally {

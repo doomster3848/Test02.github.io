@@ -3277,6 +3277,7 @@ function calcInvestEff(btn) {
     data.ui = collectUIState();
 
     localStorage.setItem(STORAGE_PREFIX + slot, JSON.stringify(data));
+    parent.postMessage({type:'nexus-slot',slot},'*');
     localStorage.setItem(ACTIVE_SLOT_KEY, String(slot));
     updateDataBadges();
   }
@@ -3354,7 +3355,10 @@ function calcInvestEff(btn) {
     if (!confirm('DATA 1~3에 저장된 내용을 모두 삭제할까요?')) return;
 
     for (let i = 1; i <= 3; i++) {
-      localStorage.removeItem(STORAGE_PREFIX + i);
+      if(localStorage.getItem(STORAGE_PREFIX+i)!==null){
+        localStorage.removeItem(STORAGE_PREFIX + i);
+        parent.postMessage({type:'nexus-slot',slot:i,removed:true},'*');
+      }
     }
     localStorage.removeItem(ACTIVE_SLOT_KEY);
     updateDataBadges();
