@@ -77,7 +77,7 @@ return async function run(job:Job,progress:(stage:string,percent:number)=>void){
         }catch(e){
           throw Error(`${c.name}${c.kind==='formula'?` (${c.expression})`:''}: ${e instanceof Error?e.message:'계산 설정 오류'}`);
         }
-        columns.set(c.id,{id:c.id,name:c.name,named:true,type:c.kind==='work'?'date':'decimal',
+        columns.set(c.id,{id:c.id,name:c.name,named:true,calculated:c.kind!=='work',type:c.kind==='work'?'date':'decimal',
           groupFormula:canGroup(c)?evaluate:undefined,defaultOp:'mean',cells:sheet.data.map((row,i)=>{
           const v=evaluate(id=>columns.has(id)?columns.get(id)!.cells[i].v:parseCell(row[id],table.columns.get(id)!.type).v);
           return typeof v==='number'&&!Number.isFinite(v)?{kind:'empty',text:''}:{kind:'value',v,text:String(v)};
