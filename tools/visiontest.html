@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:">
   <title>S.PKG MI - NexusDesk</title>
-  <script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';</script>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      function apply(theme, nexus) {
+        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.nexus = nexus ? 'on' : 'off';
+      }
+      apply(params.get('theme'), params.get('nexus') === 'on');
+      window.addEventListener('message', e => {
+        if (e.source === parent && e.data?.theme) apply(e.data.theme, e.data.nexus === true);
+      });
+    })();
+  </script>
   <style>
         .container {
       display: flex;
@@ -1702,7 +1714,6 @@ Rate note: Crop ${fmt(rawRate, 2)} MB/s = ${fmt(rawRate * 8, 2)} Mbps / Full ${f
   })();
   </script>
   <script>
-    window.addEventListener('message', e => { if (e.data?.theme) document.documentElement.dataset.theme = e.data.theme; });
   </script>
 </body>
 

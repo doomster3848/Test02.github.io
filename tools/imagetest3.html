@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:">
   <title>S.PKG MI - NexusDesk</title>
-  <script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';</script>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      function apply(theme, nexus) {
+        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.nexus = nexus ? 'on' : 'off';
+      }
+      apply(params.get('theme'), params.get('nexus') === 'on');
+      window.addEventListener('message', e => {
+        if (e.source === parent && e.data?.theme) apply(e.data.theme, e.data.nexus === true);
+      });
+    })();
+  </script>
   <style>
         .page {
       max-width: 1380px;
@@ -574,11 +586,11 @@
           </select>
         </div>
         <div class="tool-row">
-          <label for="histBins">히스토그램 Bin</label>
+          <label for="histBins">Histogram Bins · <output id="binCount">64</output></label>
           <input id="histBins" type="range" min="16" max="256" step="16" value="64">
         </div>
         <div class="tool-row">
-          <label for="profileSmooth">프로파일 평활</label>
+          <label for="profileSmooth">Profile Smoothing (이동평균) · <output id="smoothWidth">7 px</output></label>
           <input id="profileSmooth" type="range" min="1" max="25" step="2" value="7">
         </div>
 
@@ -615,23 +627,33 @@
 
         <div class="tab-panel" data-tab-panel="kernel">
           <div class="section-title" style="margin-top:4px; font-size:13px;">Kernel Filter</div>
-          <div class="helper-text" style="margin:6px 0 8px 0;">· Low-pass: Blur / Gaussian <br>· High-pass: Sobel /
-            Laplacian
-            / Sharpen</div>
-          <div class="helper-text" style="margin:0 0 8px 0;">Kernel 값은 정수로 입력하고, 1/9 · 1/16 같은 나누기 값은 Offset에 그대로 입력하세요.
-            음수(-)는 주변 값을 빼서 경계를 강조합니다.</div>
+          <div class="helper-text" id="filterHint" aria-live="polite" style="margin:6px 0 8px"></div>
           <div class="tool-row">
-            <label for="kernelPreset">Kernel 프리셋</label>
+            <label for="kernelPreset">Filter Preset</label>
             <select id="kernelPreset">
               <option value="none" selected>None</option>
-              <option value="blur3">Blur 3×3</option>
-              <option value="gaussian3">Gaussian 3×3</option>
+              <optgroup label="Blur">
+                <option value="blur3">Box Blur 3×3</option>
+                <option value="mean5">Box Blur 5×5</option>
+                <option value="gaussian3">Gaussian Blur 3×3</option>
+                <option value="gaussian5">Gaussian Blur 5×5</option>
+                <option value="median3">Median Blur 3×3</option>
+                <option value="motionX">Motion Blur X 5×1</option>
+                <option value="motionY">Motion Blur Y 1×5</option>
+              </optgroup>
+              <optgroup label="Morphology">
+                <option value="erode3">Erode 3×3</option>
+                <option value="erode5">Erode 5×5</option>
+                <option value="dilate3">Dilation 3×3</option>
+                <option value="dilate5">Dilation 5×5</option>
+              </optgroup>
               <option value="sharpen3">Sharpen 3×3</option>
               <option value="sobelx3">Sobel X 3×3</option>
               <option value="sobely3">Sobel Y 3×3</option>
               <option value="laplacian3">Laplacian 3×3</option>
-              <option value="canny">Sobel 에지</option>
-              <option value="custom">5×5 수동 입력</option>
+              <option value="canny">Sobel Edge</option>
+              <option value="cannyEdge">Canny Edge</option>
+              <option value="custom">Custom 5×5</option>
             </select>
           </div>
           <div class="tool-row">
@@ -640,6 +662,13 @@
               <option value="all" selected>전체 이미지</option>
               <option value="roi">현재 ROI만</option>
             </select>
+          </div>
+          <div id="cannySettings" hidden>
+            <div class="tool-row"><label for="cannyLow">Low Threshold</label>
+              <input id="cannyLow" type="number" min="0" max="254" step="1" value="30"></div>
+            <div class="tool-row"><label for="cannyHigh">High Threshold</label>
+              <input id="cannyHigh" type="number" min="1" max="255" step="1" value="80"></div>
+            <div class="helper-text">0 ≤ Low &lt; High ≤ 255 · 기본 필터와 체인 공통</div>
           </div>
           <div class="check-row"><label for="kernelNormalize">Normalize</label><input id="kernelNormalize"
               type="checkbox" checked></div>
@@ -898,7 +927,14 @@
 
       <section class="viewer-grid" id="viewer" data-view>
         <div class="viewer-card">
-          <div class="viewer-head"><strong>원본</strong><button id="singleView" aria-pressed="false">크게 보기</button><button id="moveRoi" aria-pressed="false">영역 이동</button><span id="metaOriginal" hidden>원본</span></div>
+          <div class="viewer-head">
+            <strong id="viewerLabel">원본</strong>
+            <div id="areaView" role="group" aria-label="AREA 이미지 표시">
+              <button id="areaOriginal" aria-pressed="true">원본</button>
+              <button id="areaChannel" aria-pressed="false">선택 채널</button>
+            </div>
+            <button id="singleView" aria-pressed="false">크게 보기</button><button id="moveRoi" aria-pressed="false">영역 이동</button><span id="metaOriginal" hidden>원본</span>
+          </div>
           <div class="canvas-wrap"><canvas id="cvOriginal" class="view-canvas"></canvas><canvas id="ovOriginal"
               class="overlay-canvas"></canvas></div>
         </div>
@@ -974,15 +1010,15 @@
         <div id="chartControls">
           <label>그래프 채널 <select id="chartSpace"><option value="rgb">RGB</option><option value="hsv">HSV</option><option value="hsl">HSL</option></select></label>
           <div id="chartChannels" role="group" aria-label="그래프 표시 채널"></div>
-          <span class="helper-text">RGB 기준 히스토그램은 유지 · 선택 채널은 옆 히스토그램과 X·Y에 적용 (0~255)</span>
+          <span class="helper-text">클릭: 한 채널만 표시 · Shift + 클릭: 채널 추가 또는 제외 · RGB 기준 그래프는 전체 유지</span>
         </div>
         <div id="chartSource">
           <div id="chartMount"></div>
           <div id="chartRoi"></div>
-          <div class="helper-text">원본을 드래그하거나 ‘영역 이동’으로 같은 크기를 유지하세요. X·Y 그래프에 마우스를 올리면 원본 위치와 채널값을 볼 수 있습니다.<br>H는 무채색을 제외한 원형 평균입니다. 방향이 없으면 —로 표시합니다.</div>
+          <div class="helper-text">그래프에 마우스를 올려 값을 확인하세요. 클릭 후 ← → 키로 한 칸씩 이동합니다. Histogram Bins 256은 값별 빈도, Smoothing 1은 이동평균 적용 전입니다. 채널 범위는 0~255이며 H는 무채색을 제외한 원형 평균입니다.</div>
         </div>
         <div class="chart-card">
-          <div class="viewer-head"><strong>RGB Histogram</strong><span class="mono" id="histInfo">Bins 64</span></div>
+          <div class="viewer-head"><strong>RGB Histogram · 전체 기준</strong><span class="mono" id="histInfo">Bins 64</span></div>
           <canvas id="histRgb" class="chart-canvas"></canvas>
         </div>
         <div class="chart-card">
@@ -1050,7 +1086,14 @@
                 <div class="stat-value mono" id="detValMeasure">-</div>
               </div>
             </div>
-            <div id="blobActions"><strong id="blobSelection">행을 선택하면 해당 Blob만 확대됩니다.</strong><button id="allBlobs" disabled>전체 보기</button></div>
+            <div id="blobActions">
+              <label>Blob 선택 시 <select id="blobView">
+                <option value="crop">Blob만 잘라 보기</option>
+                <option value="context">원래 화면에서 확대</option>
+              </select></label>
+              <button id="allBlobs" disabled>전체 보기</button>
+              <strong id="blobSelection" aria-live="polite">행을 선택하면 해당 Blob을 확대합니다.</strong>
+            </div>
             <div class="blob-table-wrap">
               <table class="blob-table">
                 <thead>
@@ -1117,6 +1160,7 @@
       lastDetection: null,
       lastDetectionAssets: null,
       kernelPreset: 'none',
+      cannyLow:30,cannyHigh:80,
       kernelApplyRange: 'all',
       kernelNormalize: true,
       kernelOffset: 0,
@@ -1342,7 +1386,9 @@
         detectThreshold: state.detectThreshold,
         detectMinArea: state.detectMinArea,
         detectZoom: state.detectZoom,
+        blobView: blobView.value,
         kernelPreset: state.kernelPreset,
+        cannyLow:state.cannyLow,cannyHigh:state.cannyHigh,
         kernelApplyRange: state.kernelApplyRange,
         kernelNormalize: state.kernelNormalize,
         kernelOffset: String(state.kernelOffset),
@@ -1361,6 +1407,7 @@
       refs.convertMode.value = state.convertMode;
       refs.histBins.value = String(state.bins);
       refs.profileSmooth.value = String(state.smooth);
+      updateGraphLabels();
       refs.remapSource.value = state.remapSource;
       refs.remapTarget.value = state.remapTarget;
       refs.remapSlot.value = state.remapSlot;
@@ -1414,11 +1461,14 @@
       state.detectThreshold = Number(config.detectThreshold ?? state.detectThreshold);
       state.detectMinArea = Math.max(1, Number(config.detectMinArea ?? state.detectMinArea));
       state.detectZoom = Math.max(1, Number(config.detectZoom ?? state.detectZoom));
+      blobView.value=config.blobView==='context'?'context':'crop';
       state.detectPanX = 0;
       state.detectPanY = 0;
       state.measureMode = false;
       state.measurePoints = [];
       state.kernelPreset = config.kernelPreset ?? state.kernelPreset;
+      state.cannyHigh=clamp(Math.round(Number(config.cannyHigh)||80),1,255);
+      state.cannyLow=clamp(Math.round(Number(config.cannyLow??30)||0),0,state.cannyHigh-1);
       state.kernelApplyRange = config.kernelApplyRange ?? state.kernelApplyRange;
       state.kernelNormalize = !!(config.kernelNormalize ?? state.kernelNormalize);
       state.kernelOffset = String(config.kernelOffset ?? state.kernelOffset);
@@ -1490,6 +1540,8 @@
         none: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         blur3: embed3([1, 1, 1, 1, 1, 1, 1, 1, 1]),
         gaussian3: embed3([1, 2, 1, 2, 4, 2, 1, 2, 1]),
+        motionX: Array.from({length:25},(_,i)=>Number(Math.floor(i/5)===2)),
+        motionY: Array.from({length:25},(_,i)=>Number(i%5===2)),
         sharpen3: embed3([0, -1, 0, -1, 5, -1, 0, -1, 0]),
         sobelx3: embed3([-1, 0, 1, -2, 0, 2, -1, 0, 1]),
         sobely3: embed3([-1, -2, -1, 0, 0, 0, 1, 2, 1]),
@@ -1564,12 +1616,94 @@
       }
       return out;
     }
+    function cannyEdge(image,low,high,range='all'){
+      const {width:w,height:h,data:src}=image;
+      const roi=range==='roi'?state.roi:{x:0,y:0,w:1,h:1};
+      const left=clamp(Math.floor(roi.x*w+1e-8),0,w-1),top=clamp(Math.floor(roi.y*h+1e-8),0,h-1);
+      const cols=clamp(Math.floor(roi.w*w+1e-8),1,w-left),rows=clamp(Math.floor(roi.h*h+1e-8),1,h-top);
+      const n=cols*rows,out=cloneImageData(image);
+      // Separable 5x5 Gaussian approximation, replicating the selected area's border.
+      const mag=new Float32Array(n),blur=new Float32Array(n);
+      for(let y=0;y<rows;y++){
+        const row=y*cols;
+        for(let x=0,p=4*((top+y)*w+left);x<cols;x++,p+=4)
+          blur[row+x]=.299*src[p]+.587*src[p+1]+.114*src[p+2];
+        for(let x=0;x<cols;x++){
+          const i=row+x;
+          mag[i]=(blur[row+Math.max(0,x-2)]+4*blur[row+Math.max(0,x-1)]+6*blur[i]+
+            4*blur[row+Math.min(cols-1,x+1)]+blur[row+Math.min(cols-1,x+2)])/16;
+        }
+      }
+      for(let y=0;y<rows;y++){
+        const a=Math.max(0,y-2)*cols,b=Math.max(0,y-1)*cols,c=Math.min(rows-1,y+1)*cols,d=Math.min(rows-1,y+2)*cols;
+        for(let x=0,i=y*cols;x<cols;x++,i++)blur[i]=(mag[a+x]+4*mag[b+x]+6*mag[i]+4*mag[c+x]+mag[d+x])/16;
+      }
+      // Sobel L2 magnitude and four gradient directions.
+      const edge=new Uint8Array(n),steps=[1,cols,cols+1,cols-1];
+      mag.fill(0);
+      for(let y=1;y<rows-1;y++)for(let x=1;x<cols-1;x++){
+        const i=y*cols+x,a=i-cols,b=i+cols;
+        const gx=blur[a+1]-blur[a-1]+2*(blur[i+1]-blur[i-1])+blur[b+1]-blur[b-1];
+        const gy=blur[b-1]-blur[a-1]+2*(blur[b]-blur[a])+blur[b+1]-blur[a+1];
+        mag[i]=Math.sqrt(gx*gx+gy*gy)/4;
+        const ax=Math.abs(gx),ay=Math.abs(gy);
+        edge[i]=ay<=ax*Math.SQRT2-ax?0:ax<=ay*Math.SQRT2-ay?1:gx*gy>0?2:3;
+      }
+      // Thin ridges; reuse the blur buffer for the 8-connected hysteresis queue.
+      const queue=new Int32Array(blur.buffer);
+      let tail=0;
+      for(let i=0;i<n;i++){
+        const v=mag[i],step=steps[edge[i]];
+        edge[i]=0;
+        if(v<=0||v<low||v<=mag[i-step]||v<mag[i+step])continue;
+        if(v>=high){edge[i]=255;queue[tail++]=i;}
+        else edge[i]=1;
+      }
+      for(let head=0;head<tail;head++){
+        const i=queue[head];
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          const j=i+dy*cols+dx;
+          if(edge[j]===1){edge[j]=255;queue[tail++]=j;}
+        }
+      }
+      for(let y=0;y<rows;y++)for(let x=0,p=4*((top+y)*w+left);x<cols;x++,p+=4){
+        out.data[p]=out.data[p+1]=out.data[p+2]=edge[y*cols+x]===255?255:0;
+      }
+      return out;
+    }
+    const rankFilters = new Set(['median3','erode3','erode5','dilate3','dilate5']);
+    function rankFilter(image, name, range) {
+      const {width:w,height:h,data:src}=image;
+      const out=cloneImageData(image);
+      const radius=name.endsWith('5')?2:1;
+      const median=name==='median3'?new Uint8Array(9):null;
+      const erode=name.startsWith('erode');
+      const roi=range==='roi'&&state.ready?state.roi:{x:0,y:0,w:1,h:1};
+      const left=Math.max(0,Math.floor(roi.x*w)),right=Math.min(w,Math.floor((roi.x+roi.w)*w));
+      const top=Math.max(0,Math.floor(roi.y*h)),bottom=Math.min(h,Math.floor((roi.y+roi.h)*h));
+      // Read the unmodified neighborhood; repeat edge pixels and preserve alpha.
+      for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+        const dst=(y*w+x)*4;
+        for(let c=0;c<3;c++){
+          let value=src[dst+c],k=0;
+          for(let dy=-radius;dy<=radius;dy++){
+            const row=clamp(y+dy,0,h-1)*w;
+            for(let dx=-radius;dx<=radius;dx++){
+              const v=src[(row+clamp(x+dx,0,w-1))*4+c];
+              if(median)median[k++]=v;
+              else value=erode?Math.min(value,v):Math.max(value,v);
+            }
+          }
+          out.data[dst+c]=median?median.sort()[4]:value;
+        }
+      }
+      return out;
+    }
     function applyKernelPipeline() {
       if (!state.sourceImageData) return;
       let next = cloneImageData(state.sourceImageData);
       if (state.kernelPreset !== 'none') {
-        if (state.kernelPreset === 'canny') next = sobelMagnitude(next, state.kernelApplyRange);
-        else next = convolve5x5(next, state.kernelMatrix, state.kernelNormalize, parseOffsetValue(state.kernelOffset), state.kernelApplyRange);
+        next = applyNamedKernel(next, state.kernelPreset, state.kernelMatrix);
       }
       state.imageData = next;
       buildCaches(state.imageData);
@@ -1761,10 +1895,13 @@
         refs[key].value = state[key] = clamp(state[key],0,limit);
       }
     }
-    function applyNamedKernel(srcImg, name) {
+    function applyNamedKernel(srcImg, name, matrix) {
       if (name === 'none') return cloneImageData(srcImg);
+      if (rankFilters.has(name)) return rankFilter(srcImg,name,state.kernelApplyRange);
+      // Legacy slots store Sobel Edge as "canny".
       if (name === 'canny') return sobelMagnitude(srcImg, state.kernelApplyRange);
-      return convolve5x5(srcImg, kernelPresetMatrix(name), state.kernelNormalize, parseOffsetValue(state.kernelOffset), state.kernelApplyRange);
+      if (name === 'cannyEdge') return cannyEdge(srcImg,state.cannyLow,state.cannyHigh,state.kernelApplyRange);
+      return convolve5x5(srcImg, matrix??kernelPresetMatrix(name), state.kernelNormalize, parseOffsetValue(state.kernelOffset), state.kernelApplyRange);
     }
     function buildMultiKernelPreviewImage() {
       let next = cloneImageData(state.imageData);
@@ -1779,8 +1916,9 @@
       const previewImage = buildMultiKernelPreviewImage();
       renderImageData(refs.kernelCanvas, previewImage);
       const baseLabel = state.kernelPreset === 'none' ? '원본 기준' : `${refs.kernelPreset.options[refs.kernelPreset.selectedIndex].text} · ${state.kernelApplyRange === 'roi' ? 'ROI만' : '전체 이미지'}`;
-      const chain = [state.mkStage1, state.mkStage2, state.mkStage3].filter(v => v && v !== 'none');
+      const chain = state.mkEnabled?[refs.mkStage1,refs.mkStage2,refs.mkStage3].filter(s=>s.value&&s.value!=='none').map(s=>s.selectedOptions[0].text):[];
       refs.kernelMeta.textContent = chain.length ? `${baseLabel} → ${chain.join(' → ')}` : baseLabel;
+      if(usesCanny())refs.kernelMeta.textContent+=` · Low ${state.cannyLow} / High ${state.cannyHigh}`;
     }
     function buildGrayImageData(width, height, values) {
       const out = new ImageData(width, height);
@@ -1882,6 +2020,10 @@
     }
 
     function renderOriginal() {
+      const graph=!document.getElementById('charts').hidden;
+      document.getElementById('viewerLabel').textContent=graph?'AREA':'원본';
+      areaChannel.textContent=`선택 채널 · ${chartSpace.value[imageChannel].toUpperCase()}`;
+      if(graph&&showChannel)return renderImageData(refs.view.original.canvas,createGrayChannelImage(imageChannel));
       drawContain(refs.view.original.canvas, (ctx, dx, dy, dw, dh) => { ctx.imageSmoothingEnabled = true; ctx.drawImage(state.img, dx, dy, dw, dh); });
     }
     function renderImageData(canvas, imageData) {
@@ -2090,6 +2232,7 @@
       ctx.restore();
     }
     function drawHistogram(canvas, series) {
+      canvas.histSeries=series;
       const { ctx, width, height } = clearCanvas(canvas); drawGrid(ctx, width, height);
       const plotX = 40, plotY = 14, plotW = width - 54, plotH = height - 34; const maxY = Math.max(...series.flatMap(s => s.data), 1); const bins = series[0].data.length; const barW = plotW / bins;
       series.forEach(s => { ctx.save(); ctx.globalAlpha = 0.4; ctx.fillStyle = s.color; s.data.forEach((v, i) => { const x = plotX + i * barW; const h = (v / maxY) * plotH; ctx.fillRect(x, plotY + plotH - h, Math.max(1, barW - 1), h); }); ctx.restore(); });
@@ -2115,47 +2258,136 @@
       ctx.fillStyle = 'rgba(229,231,235,0.88)'; ctx.font = '11px system-ui'; ctx.fillText('0', 18, plotY + plotH + 2); ctx.fillText(maxY.toFixed(0), 8, plotY + 8);
     }
 
-    for (const axis of ['X','Y']) {
-      const chart=refs.charts['profile'+axis];
+    function updateGraphLabels(){
+      document.getElementById('binCount').textContent=state.bins;
+      document.getElementById('smoothWidth').textContent=state.smooth===1?'Off (1)':`${state.smooth} px`;
+    }
+    const tip=document.createElement('div'),guide=document.createElement('div');
+    tip.id='graphTip';guide.id='graphGuide';
+    tip.hidden=guide.hidden=true;
+    document.body.append(tip,guide);
+    let inspected=null;
+    function hideReadout(){
+      if(!inspected)return;
+      if(inspected.region&&!state.dragging){
+        drawOverlay(refs.view.original.overlay);
+        document.getElementById('chartRoi').textContent=inspected.region.label;
+      }
+      inspected=null;
+      tip.hidden=guide.hidden=true;
+    }
+    document.addEventListener('scroll',hideReadout,true);
+    for (const key of ['histRgb','histSpace','profileX','profileY']) {
+      const chart=refs.charts[key],axis=key.startsWith('profile')?key.at(-1):null;
       const overlay=refs.view.original.overlay;
       const text=document.getElementById('chartRoi');
-      chart.onpointermove=e=>{
-        if (state.dragging || !chart.profileSeries) return;
-        const series=chart.profileSeries;
-        const index=Math.round(clamp((e.offsetX*chart.width/chart.clientWidth-40)/(chart.width-54),0,1)*(series[0].data.length-1));
+      chart.tabIndex=0;
+      chart.setAttribute('aria-label',`${key} · 좌우 방향키로 값 확인`);
+      const getSeries=()=>axis?chart.profileSeries:chart.histSeries;
+      let index=0;
+      function inspect(i){
+        const series=getSeries();
+        if(state.dragging||!series||chart.width<=54)return;
+        if(inspected!==chart)hideReadout();
+        inspected=chart;
+        const n=series[0].data.length;
+        index=clamp(i,0,n-1);
+        const r=chart.getBoundingClientRect();
+        const fraction=axis?index/Math.max(1,n-1):(index+.5)/n;
+        const cx=r.left+(40+fraction*(chart.width-54))*r.width/chart.width;
+        const top=r.top+14*r.height/chart.height;
+        const first=Math.ceil(index*256/n),last=Math.ceil((index+1)*256/n)-1;
+        const pos=axis?(axis==='X'?chart.region.rx:chart.region.ry)+index:0;
+        const raw=axis&&state.smooth>1;
+        const title=axis?`${axis} ${pos} px · ${axis==='X'?'열':'행'} 평균${raw?' (표시 / 적용 전)':''}`:
+          `값 ${first===last?first:first+'–'+last} · Bin ${index+1}/${n}`;
+        const fmt=v=>Number.isFinite(v)?v.toFixed(2):'—';
+        tip.textContent=[title,...series.map(s=>`${s.name}   `+(axis?
+          fmt(s.data[index])+(raw?' / '+fmt(s.raw[index]):''):s.data[index].toLocaleString('ko-KR')+' px'))].join('\n');
+        guide.hidden=tip.hidden=false;
+        Object.assign(guide.style,{left:cx+'px',top:top+'px',height:(chart.height-34)*r.height/chart.height+'px'});
+        const w=tip.offsetWidth,h=tip.offsetHeight;
+        tip.style.left=Math.max(4,cx+w+16<innerWidth?cx+12:cx-w-12)+'px';
+        tip.style.top=clamp(top,4,innerHeight-h-4)+'px';
+        if(!axis)return;
         const {rx,ry,rw,rh}=chart.region;
         const vertical=axis==='X';
         const x=rx+(vertical ? index : 0), y=ry+(vertical ? 0 : index);
         text.textContent=`${axis} ${vertical?x:y} px · `+series.map(s=>`${s.name} ${Number.isFinite(s.data[index])?s.data[index].toFixed(1):'—'}`).join(' · ');
-        drawOverlay(overlay);
-        const rect=getDrawRect(overlay),ctx=overlay.getContext('2d');
-        const sx=rect.w/state.imageData.width,sy=rect.h/state.imageData.height;
-        const left=rect.x+(x+(vertical ? .5 : 0))*sx,top=rect.y+(y+(vertical ? 0 : .5))*sy;
-        ctx.save();ctx.strokeStyle='#22d3ee';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,top);
-        ctx.lineTo(left+(vertical?0:rw*sx),top+(vertical?rh*sy:0));ctx.stroke();ctx.restore();
+        {
+          drawOverlay(overlay);
+          const rect=getDrawRect(overlay),ctx=overlay.getContext('2d');
+          const sx=rect.w/state.imageData.width,sy=rect.h/state.imageData.height;
+          const left=rect.x+(x+(vertical ? .5 : 0))*sx,top=rect.y+(y+(vertical ? 0 : .5))*sy;
+          ctx.save();ctx.strokeStyle='#22d3ee';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,top);
+          ctx.lineTo(left+(vertical?0:rw*sx),top+(vertical?rh*sy:0));ctx.stroke();ctx.restore();
+        }
+      }
+      chart.onpointermove=chart.onpointerdown=e=>{
+        const n=getSeries()?.[0].data.length;
+        if(!n)return;
+        const rect=chart.getBoundingClientRect();
+        const f=((e.clientX-rect.left)*chart.width/rect.width-40)/(chart.width-54);
+        if(f<0||f>1)return hideReadout();
+        inspect(axis?Math.round(f*(n-1)):Math.floor(f*n));
       };
-      chart.onpointerleave=()=>{
-        if (!state.dragging && chart.region) {drawOverlay(overlay);text.textContent=chart.region.label;}
+      chart.onkeydown=e=>{
+        if(e.key==='Escape')return hideReadout();
+        if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+        e.preventDefault();
+        inspect(index+(e.key==='ArrowLeft'?-1:1));
       };
+      chart.onpointerleave=chart.onblur=chart.onpointercancel=()=>{if(inspected===chart)hideReadout();};
     }
     const chartSpace=document.getElementById('chartSpace');
     const chartChannels=document.getElementById('chartChannels');
+    const areaOriginal=document.getElementById('areaOriginal');
+    const areaChannel=document.getElementById('areaChannel');
+    let showChannel=false;
+    let imageChannel=0;
     let visibleChannels=[true,true,true];
+    function setAreaView(channel){
+      showChannel=channel;
+      areaOriginal.setAttribute('aria-pressed',!channel);
+      areaChannel.setAttribute('aria-pressed',channel);
+      if(state.ready)renderOriginal();
+    }
+    areaOriginal.onclick=()=>setAreaView(false);
+    areaChannel.onclick=()=>setAreaView(true);
+    function refreshChartSelection(){
+      [...chartChannels.children].forEach((el,j)=>el.setAttribute('aria-pressed',j===0?visibleChannels.every(Boolean):visibleChannels[j-1]));
+      if(!state.ready)return;
+      if(showChannel)renderOriginal();
+      else areaChannel.textContent=`선택 채널 · ${chartSpace.value[imageChannel].toUpperCase()}`;
+      drawRoiCharts(extractRoi());
+    }
     function syncChartControls() {
       const space=state.viewMode==='gray'?state.channelMode:state.convertMode.split('_to_')[1];
       if (chartChannels.dataset.space===space) return;
       chartSpace.value=chartChannels.dataset.space=space;
-      visibleChannels=[true,true,true];
-      chartChannels.replaceChildren();
+      const all=document.createElement('button');
+      all.textContent='전체';
+      all.onclick=()=>{
+        visibleChannels=[true,true,true];
+        refreshChartSelection();
+      };
+      all.setAttribute('aria-pressed',visibleChannels.every(Boolean));
+      chartChannels.replaceChildren(all);
       [...space.toUpperCase()].forEach((name,i)=>{
         const btn=document.createElement('button');
         btn.textContent=name;
-        btn.setAttribute('aria-pressed','true');
-        btn.onclick=()=>{
-          if (visibleChannels[i] && visibleChannels.filter(Boolean).length===1) return;
-          visibleChannels[i]=!visibleChannels[i];
-          [...chartChannels.children].forEach((el,j)=>el.setAttribute('aria-pressed',visibleChannels[j]));
-          if (state.ready) drawRoiCharts(extractRoi());
+        btn.setAttribute('aria-pressed',visibleChannels[i]);
+        btn.onclick=e=>{
+          if(e.shiftKey){
+            if(visibleChannels[i]&&visibleChannels.filter(Boolean).length===1)return;
+            visibleChannels[i]=!visibleChannels[i];
+            if(visibleChannels[i])imageChannel=i;
+            else if(i===imageChannel)imageChannel=visibleChannels.indexOf(true);
+          }else{
+            visibleChannels=[0,1,2].map(j=>i===j);
+            imageChannel=i;
+          }
+          refreshChartSelection();
         };
         chartChannels.append(btn);
       });
@@ -2192,9 +2424,10 @@
         }
         for(const [axis,sums,sines,n] of [['x',cols,sinCols,rh],['y',rows,sinRows,rw]]) {
           const avg=smooth(sums,state.smooth),sin=hue?smooth(sines,state.smooth):null;
-          const data=avg.map((v,j)=>!hue?v/n:Math.hypot(v,sin[j])<1e-7?NaN:
-            ((Math.atan2(sin[j],v)*180/Math.PI+360)%360)*255/360);
-          profiles[axis].push({name:space[i].toUpperCase(),color:chartColors(space)[i],data});
+          const valuesFor=(a,b)=>a.map((v,j)=>!hue?v/n:Math.hypot(v,b[j])<1e-7?NaN:
+            ((Math.atan2(b[j],v)*180/Math.PI+360)%360)*255/360);
+          const data=valuesFor(avg,sin);
+          profiles[axis].push({name:space[i].toUpperCase(),color:chartColors(space)[i],data,raw:state.smooth===1?data:valuesFor(sums,sines)});
         }
       }
       return profiles;
@@ -2305,6 +2538,11 @@
       selectBlob(-1);
     }
     const allBlobs=document.getElementById('allBlobs');
+    const blobView=document.getElementById('blobView');
+    blobView.onchange=()=>{
+      const selected=state.lastDetection?.focused;
+      if(selected)selectBlob(selected.index);
+    };
     function selectBlob(index) {
       const det=state.lastDetection;
       if (!det) return;
@@ -2322,18 +2560,20 @@
           mask.data[i+3]=255;
           if (!match) image.data[i+3]=0;
         }
-        det.focused={index,maskCanvas:imageDataToCanvas(mask),overlayCanvas:imageDataToCanvas(image)};
+        const context=blobView.value==='context';
+        const zoom=context?clamp(Math.floor(.75*Math.min(det.rw/b.w,det.rh/b.h)),1,12):1;
+        det.focused={index,maskCanvas:imageDataToCanvas(mask),overlayCanvas:imageDataToCanvas(image),
+          context,detectZoom:zoom,detectPanX:0,detectPanY:0};
       }
       allBlobs.disabled=!b;
       document.getElementById('blobSelection').textContent=b
         ? `#${index+1} · ${b.w} × ${b.h} px · ${b.area} px² · 마스크·오버레이 저장은 선택 영역만`
-        : '행을 선택하면 해당 Blob만 확대됩니다.';
+        : '행을 선택하면 해당 Blob을 확대합니다.';
       for (const row of refs.blobRows.rows) {
         const active=row.sectionRowIndex===index;
         row.classList.toggle('selected',active);
         row.querySelector('button').setAttribute('aria-pressed',active);
       }
-      state.detectPanX=state.detectPanY=0;
       drawDetectionView();
     }
     refs.blobRows.onclick=e=>{
@@ -2344,14 +2584,19 @@
     function drawDetectionView() {
       const det=state.lastDetection;
       if (!det) return;
-      const assets=det.focused ?? state.lastDetectionAssets;
-      const pan={x:state.detectPanX,y:state.detectPanY};
-      renderCanvasElement(refs.detectMaskCanvas,assets.maskCanvas,state.detectZoom,pan);
-      renderCanvasElement(refs.detectOverlayCanvas,assets.overlayCanvas,state.detectZoom,pan);
-      refs.detValZoom.textContent=`${state.detectZoom}x`;
-      refs.detectBlobMeta.textContent=`${det.focused ? `Blob #${det.focused.index+1}` : `전체 ${det.blobs.length}개`} · ${state.detectZoom}x`;
+      const view=det.focused??state;
+      const box=det.focused?.context?det.blobs[view.index]:null;
+      const assets=box?state.lastDetectionAssets:det.focused??state.lastDetectionAssets;
+      const pan={x:view.detectPanX,y:view.detectPanY};
+      const zoom=view.detectZoom;
+      renderCanvasElement(refs.detectMaskCanvas,assets.maskCanvas,zoom,pan,box);
+      renderCanvasElement(refs.detectOverlayCanvas,box?assets.roiCanvas:assets.overlayCanvas,zoom,pan,box);
+      refs.detectZoom.value=String(zoom);
+      refs.detValZoom.textContent=`${zoom}x`;
+      refs.detectMaskMeta.textContent=`Threshold ${state.detectThreshold} · MinArea ${state.detectMinArea} · ${zoom}x`;
+      refs.detectBlobMeta.textContent=`${det.focused ? `Blob #${view.index+1} · ${box?'ROI':'Crop'}` : `전체 ${det.blobs.length}개`} · ${zoom}x`;
     }
-    function renderCanvasElement(target, sourceCanvas, zoom = 1, pan = { x: 0, y: 0 }) {
+    function renderCanvasElement(target, sourceCanvas, zoom = 1, pan = { x: 0, y: 0 },box=null) {
       const {width:dw,height:dh}=getCanvasSize(target);
       const ctx=target.getContext('2d');
       ctx.clearRect(0,0,dw,dh);
@@ -2363,11 +2608,16 @@
         const zh = Math.max(1, sourceCanvas.height * scale);
         const extraX = Math.max(0, zw - dw);
         const extraY = Math.max(0, zh - dh);
-        const px = clamp(Number(pan?.x || 0), -1, 1);
-        const py = clamp(Number(pan?.y || 0), -1, 1);
+        const px = clamp((box&&extraX?((2*box.x+box.w)*scale-zw)/extraX:0)+pan.x, -1, 1);
+        const py = clamp((box&&extraY?((2*box.y+box.h)*scale-zh)/extraY:0)+pan.y, -1, 1);
         const zx = (dw - zw) / 2 - (extraX / 2) * px;
         const zy = (dh - zh) / 2 - (extraY / 2) * py;
         ctx.drawImage(sourceCanvas, zx, zy, zw, zh);
+        target.panScale=[extraX,extraY];
+        if(box){
+          ctx.strokeStyle='#ffab00';ctx.lineWidth=2;
+          ctx.strokeRect(zx+box.x*scale,zy+box.y*scale,box.w*scale,box.h*scale);
+        }
       }
     }
     function imageDataToCanvas(imgData) {
@@ -2445,6 +2695,8 @@
     }
 
     function drawRoiCharts(roi) {
+      hideReadout();
+      updateGraphLabels();
       const {pixels,rw,rh,step}=roi;
       const {r:rgbR,g:rgbG,b:rgbB}=pixels;
       const space=state.viewMode==='gray' ? state.channelMode : state.convertMode.split('_to_')[1];
@@ -2609,7 +2861,12 @@
     refs.detectInvert.addEventListener('change', e => { state.detectInvert = e.target.checked; if (state.ready) updateAnalysis(); });
     refs.detectThreshold.addEventListener('input', e => { state.detectThreshold = Number(e.target.value); if (state.ready) updateAnalysis(); });
     refs.detectMinArea.addEventListener('input', e => { state.detectMinArea = Math.max(1, Number(e.target.value) || 1); if (state.ready) updateAnalysis(); });
-    refs.detectZoom.addEventListener('input', e => { state.detectZoom = Math.max(1, Number(e.target.value) || 1); state.detectPanX = 0; state.detectPanY = 0; drawDetectionView(); });
+    refs.detectZoom.addEventListener('input', e => {
+      const view=state.lastDetection?.focused??state;
+      view.detectZoom=Number(e.target.value);
+      view.detectPanX=view.detectPanY=0;
+      drawDetectionView();
+    });
 
     refs.histBins.addEventListener('input', e => { state.bins = Number(e.target.value); if (state.ready) updateAnalysis(); });
     refs.btnMeasure.addEventListener('click', () => { state.measureMode = !state.measureMode; if (!state.measureMode) state.measurePoints = []; applyControlsFromState(); if (state.ready) renderAll(); });
@@ -2662,15 +2919,18 @@
     function bindDetectPan(canvas) {
       let active = false; let sx = 0, sy = 0, baseX = 0, baseY = 0;
       canvas.addEventListener('pointerdown', e => {
-        if (!state.ready || state.detectZoom <= 1) return;
-        active = true; sx = e.clientX; sy = e.clientY; baseX = state.detectPanX; baseY = state.detectPanY; canvas.setPointerCapture(e.pointerId);
+        const view=state.lastDetection?.focused??state;
+        if (!state.ready || view.detectZoom <= 1) return;
+        active = true; sx = e.clientX; sy = e.clientY; baseX = view.detectPanX; baseY = view.detectPanY; canvas.setPointerCapture(e.pointerId);
       });
       canvas.addEventListener('pointermove', e => {
         if (!active || !state.lastDetection) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
-        const rw = state.lastDetection.rw || 1, rh = state.lastDetection.rh || 1;
-        state.detectPanX = clamp(baseX - dx / Math.max(1, rw), -1, 1);
-        state.detectPanY = clamp(baseY - dy / Math.max(1, rh), -1, 1);
+        const view=state.lastDetection.focused??state;
+        const [rw,rh]=canvas.panScale;
+        const factor=2*(window.devicePixelRatio||1);
+        view.detectPanX = rw?clamp(baseX - dx*factor/rw,-2,2):0;
+        view.detectPanY = rh?clamp(baseY - dy*factor/rh,-2,2):0;
         drawDetectionView();
       });
       const stop = () => { active = false; };
@@ -2699,11 +2959,59 @@
       else renderAll();
     });
 
+    for(const stage of [refs.mkStage1,refs.mkStage2,refs.mkStage3]){
+      stage.replaceChildren(new Option('None','none'),...Array.from(refs.kernelPreset.children)
+        .filter(item=>item.value!=='none'&&item.value!=='custom').map(item=>item.cloneNode(true)));
+    }
+    const lowInput=document.getElementById('cannyLow'),highInput=document.getElementById('cannyHigh');
+    function usesCanny(){
+      return state.kernelPreset==='cannyEdge'||(state.mkEnabled&&[state.mkStage1,state.mkStage2,state.mkStage3].includes('cannyEdge'));
+    }
+    function syncCanny(){
+      document.getElementById('cannySettings').hidden=!usesCanny();
+      lowInput.value=state.cannyLow;
+      highInput.value=state.cannyHigh;
+    }
+    for(const field of [lowInput,highInput])field.onchange=()=>{
+      const value=field.valueAsNumber;
+      if(Number.isInteger(value)&&value>=0&&value<=255&&(field===lowInput?value<state.cannyHigh:value>state.cannyLow)){
+        state[field.id]=value;
+        if(state.ready){
+          if(state.kernelPreset==='cannyEdge'){applyKernelPipeline();renderAll();}
+          else renderKernelPreview();
+        }
+      }else{
+        field.setCustomValidity('0~255 사이의 정수로 Low가 High보다 작게 입력하세요.');
+        field.reportValidity();
+        field.setCustomValidity('');
+      }
+      syncCanny();
+    };
+    function describeFilter(){
+      const name=state.kernelPreset;
+      syncCanny();
+      const special=rankFilters.has(name)||name==='cannyEdge'||name==='canny';
+      refs.kernelGrid.parentElement.style.display=special?'none':'';
+      refs.kernelNormalize.disabled=refs.kernelOffset.disabled=special;
+      const hint=name.startsWith('erode')?'주변 최솟값으로 밝은 부분을 줄입니다. 작은 흰 점을 제거할 때 써 보세요.':
+        name.startsWith('dilate')?'주변 최댓값으로 밝은 부분을 넓힙니다. 끊어진 흰 선을 연결할 때 써 보세요.':
+        name==='median3'?'주변 9개 값의 중앙값으로 흰 점·검은 점 잡음을 줄입니다.':
+        name.startsWith('motion')?'한 방향의 5픽셀을 평균내 이동 중 번짐을 모사합니다.':
+        name.startsWith('gaussian')?'중심에 가까운 픽셀에 더 큰 가중치를 주어 부드럽게 합니다.':
+        name==='blur3'||name==='mean5'?'주변 픽셀을 같은 비중으로 평균냅니다.':
+        name==='none'?'원본 기준입니다. Filter Preset에서 원하는 필터를 선택하세요.':
+        '경계 검출과 선명화는 밝기 차이를 강조합니다.';
+      document.getElementById('filterHint').textContent=name==='cannyEdge'?'High 이상인 윤곽과 여기에 연결된 Low 이상의 약한 윤곽을 흰 선으로 표시합니다.':hint+(rankFilters.has(name)?' RGB 채널별 계산 · Normalize와 Offset 제외.':
+        name==='none'||name==='canny'?'':' Normalize는 가중치 합으로 나누고 Offset은 결과에 더합니다.');
+    }
     function syncKernelGrid() {
+      describeFilter();
       refs.kernelGrid.innerHTML = state.kernelMatrix.map((v, i) => `<input type="number" step="0.01" data-kernel-index="${i}" value="${v}">`).join('');
       refs.kernelGrid.querySelectorAll('input').forEach(inp => inp.addEventListener('input', e => {
         state.kernelMatrix[Number(e.target.dataset.kernelIndex)] = Number(e.target.value) || 0;
         state.kernelPreset = 'custom';
+        refs.kernelPreset.value='custom';
+        describeFilter();
       }));
     }
     function selectControls(tab) {
@@ -2721,7 +3029,12 @@
       syncKernelGrid();
       if (state.ready) { applyKernelPipeline(); renderAll(); }
     });
-    refs.kernelApplyRange.addEventListener('change', e => { document.getElementById('filterRange').value=state.kernelApplyRange=e.target.value; if (state.ready && state.kernelPreset !== 'none') { applyKernelPipeline(); renderAll(); } });
+    refs.kernelApplyRange.addEventListener('change', e => {
+      document.getElementById('filterRange').value=state.kernelApplyRange=e.target.value;
+      if(!state.ready)return;
+      if(state.kernelPreset!=='none'){applyKernelPipeline();renderAll();}
+      else if(state.mkEnabled)renderKernelPreview();
+    });
     refs.kernelNormalize.addEventListener('change', e => { state.kernelNormalize = e.target.checked; if (state.ready && state.kernelPreset !== 'none') { applyKernelPipeline(); renderAll(); } });
     refs.kernelOffset.addEventListener('input', e => { state.kernelOffset = e.target.value; if (state.ready && state.kernelPreset !== 'none') { applyKernelPipeline(); renderAll(); } });
     refs.btnApplyKernel.addEventListener('click', () => { if (state.ready) { applyKernelPipeline(); renderAll(); } });
@@ -2735,10 +3048,13 @@
       applyControlsFromState();
       renderAll();
     });
-    refs.mkEnabled.addEventListener('change', e => { state.mkEnabled = e.target.checked; if (state.ready) renderKernelPreview(); });
-    refs.mkStage1.addEventListener('change', e => { state.mkStage1 = e.target.value; if (state.ready) renderKernelPreview(); });
-    refs.mkStage2.addEventListener('change', e => { state.mkStage2 = e.target.value; if (state.ready) renderKernelPreview(); });
-    refs.mkStage3.addEventListener('change', e => { state.mkStage3 = e.target.value; if (state.ready) renderKernelPreview(); });
+    for(const field of [refs.mkEnabled,refs.mkStage1,refs.mkStage2,refs.mkStage3]){
+      field.addEventListener('change',()=>{
+        state[field.id]=field===refs.mkEnabled?field.checked:field.value;
+        syncCanny();
+        if(state.ready)renderKernelPreview();
+      });
+    }
     syncKernelGrid();
     applyControlsFromState();
     updateSlotButtons();
@@ -2747,7 +3063,6 @@
   </script>
   <script>
     window.addEventListener('message', e => {
-      if (e.data?.theme) document.documentElement.dataset.theme = e.data.theme;
       if (e.data?.type === 'paste-image') document.dispatchEvent(new CustomEvent('paste-image', { detail: e.data.file }));
     });
   </script>
