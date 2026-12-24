@@ -2,6 +2,23 @@
 
 사내 업무용 웹앱 배포본입니다.
 
+## v1.4.20
+
+**[웹 실행](https://doomster3848.github.io/Test02.github.io/) · [설치 없는 웹 ZIP](https://doomster3848.github.io/Test02.github.io/NexusDesk.zip) · [Windows 설치 파일](https://doomster3848.github.io/Test02.github.io/NexusDesk.exe)**
+
+업데이트 전 통합 JSON을 저장하세요. 웹 ZIP은 압축을 모두 풀고 `index.html`을 여세요. 설치판은 Windows x64 및 WebView2가 필요하며 미서명입니다. 회사의 실행 정책을 확인하세요.
+
+- 간트: 오늘 자동 이동, 전체 일정 앞뒤 두 달 표시, 표와 그래프 분할선, 메모 열 조절, 하위 작업 연속 등록과 일 보기 성능 개선.
+- 작업관리·캘린더: 열 선택, 기한 필터, 월간·주간 보기, 날짜별 전체 일정에서 원본으로 이동.
+- 편집: 여러 건 선택, 복사·붙여넣기, 실행 취소·다시 실행 및 휴지통. 새로고침과 자료 교체 시 임시 편집 이력은 초기화됩니다.
+- 공유: 최신 버전과 변경 목록 비교, 선택형 1분 조회. 업로드에는 별도 승인이 필요합니다. DB 기능은 개발 중이며 웹·ZIP 협업에는 관리자가 제공한 HTTPS API가 필요합니다.
+- 사용안내 → 패치노트에서 버전별 사용 방법을 확인하세요. v1.4.1~5와 v1.4.6~10은 묶음을 펼치거나 버전 번호로 검색하세요.
+
+SHA-256
+
+- `NexusDesk.exe`: `8808701e185ef81b46a4e8d90c5cc896f4d0ac0196de5a85675174ec536e392c`
+- `NexusDesk.zip`: `c11fa100013c5d5305d8544c73df909d11feede1d9fac541330041466d0598c1`
+
 ## v1.4.10
 
 - **[웹 실행](https://doomster3848.github.io/Test02.github.io/) · [Windows 설치 파일](https://doomster3848.github.io/Test02.github.io/NexusDesk.exe) · [오프라인 ZIP](https://doomster3848.github.io/Test02.github.io/NexusDesk.zip)**. 업데이트 전 통합 JSON을 백업하고 실행 중인 앱을 닫으세요. Windows 10/11 x64와 Microsoft Edge WebView2가 필요합니다. 설치 파일은 미서명입니다.
