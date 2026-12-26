@@ -1358,6 +1358,15 @@
       if (fovX < targetFovX || fovY < targetFovY) failures.push('목표 시야 부족');
       if (exposureUs * fps > 1e6) failures.push('노출시간이 촬영 주기를 초과합니다');
       if (cropXRaw > resX || cropYRaw > resY) warnings.push('Crop을 센서 해상도로 제한했습니다');
+      if (cropX<resX || (!line&&cropY<resY)) {
+        const tiles=(size,width,feature)=>{
+          if(width===size)return '전체';
+          const overlap=Math.ceil(feature);
+          if(overlap>=width)return '영역 확대 필요';
+          return `${overlap}px 겹침 · ${1+Math.ceil((size-width)/(width-overlap))}구간`;
+        };
+        warnings.push(`분할 검사 예시(최소 결함 크기 기준): X ${tiles(resX,cropX,featurePxX)}${line?'':`, Y ${tiles(resY,cropY,featurePxY)}`}. 실제 겹침은 최대 결함 폭과 필터 여백을 포함하세요. 전체 좌표로 환산하고 겹침 중앙선 기준으로 결함 중심을 한 구간에만 배정하세요.`);
+      }
       if (pixelMismatchX / pixelUmX > .01 || (!line && pixelMismatchY / pixelUmY > .01)) warnings.push('센서 크기와 픽셀 사양이 1% 이상 다릅니다');
       if (telecentricUse) warnings.push('텔레센트릭 렌즈는 실제 고정 배율과 잔류 오차를 확인하세요. 일반 렌즈 추정식이 적용 중입니다');
       if (line) warnings.push('카메라 Line Rate로 Y 피치를 계산했습니다. 엔코더 동기를 확인하세요');
